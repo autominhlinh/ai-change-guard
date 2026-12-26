@@ -1,0 +1,34 @@
+name: Recovery feedback
+description: Report a technical result from a fictional example
+title: "[Recovery] "
+body:
+  - type: markdown
+    attributes:
+      value: This is public. Omit private code, filenames, logs, URLs, account details and checkpoints.
+  - type: dropdown
+    id: channel
+    attributes:
+      label: How did you try it?
+      options:
+        - Browser playground
+        - CLI
+        - MCP
+        - VS Code
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: What happened?
+      options:
+        - Recovered the expected edits
+        - Confusing setup or preview
+        - Unexpected conflict
+        - Unexpected output
+  - type: textarea
+    id: example
+    attributes:
+      label: Steps, expected and actual result
+      description: Use a fictional example only. Include the tool version if known.
+    validations:
+      required: true

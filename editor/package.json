@@ -1,0 +1,134 @@
+{
+  "name": "ai-change-guard",
+  "displayName": "AI Change Guard",
+  "version": "0.7.0-dev.1",
+  "publisher": "autominhlinh",
+  "description": "Coordinate agent edits, browse saved checkpoints and preview selective recovery without overwriting source files.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/autominhlinh/ai-change-guard.git",
+    "directory": "editor"
+  },
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Testing",
+    "Other"
+  ],
+  "keywords": [
+    "agent",
+    "scope",
+    "review",
+    "Laravel",
+    "React"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "main": "./extension.cjs",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "aiChangeGuard.start",
+        "title": "Start a Local Review",
+        "category": "AI Change Guard"
+      },
+      {
+        "command": "aiChangeGuard.review",
+        "title": "Check Saved Changes",
+        "category": "AI Change Guard"
+      },
+      {
+        "command": "aiChangeGuard.end",
+        "title": "End Local Review",
+        "category": "AI Change Guard"
+      },
+      {
+        "command": "aiChangeGuard.checkpoint",
+        "title": "Capture Recovery Checkpoint",
+        "category": "AI Change Guard",
+        "icon": "$(add)"
+      },
+      {
+        "command": "aiChangeGuard.seal",
+        "title": "Seal Agent Edit",
+        "category": "AI Change Guard",
+        "icon": "$(check)"
+      },
+      {
+        "command": "aiChangeGuard.preview",
+        "title": "Preview Recovery",
+        "category": "AI Change Guard"
+      },
+      {
+        "command": "aiChangeGuard.detach",
+        "title": "Detach Recovery Checkpoint",
+        "category": "AI Change Guard"
+      },
+      {
+        "command": "aiChangeGuard.checkpoints",
+        "title": "Show Checkpoint History",
+        "category": "AI Change Guard"
+      },
+      {
+        "command": "aiChangeGuard.browse",
+        "title": "Browse Recovery Timeline",
+        "category": "AI Change Guard"
+      },
+      {
+        "command": "aiChangeGuard.externalTimeline",
+        "title": "Review External Agent Sessions",
+        "category": "AI Change Guard",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "aiChangeGuard.refreshTimeline",
+        "title": "Refresh Recovery Timeline",
+        "category": "AI Change Guard",
+        "icon": "$(refresh)"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "aiChangeGuard.timeline",
+          "name": "AI Change Guard · Recovery Timeline",
+          "visibility": "collapsed",
+          "when": "isWorkspaceTrusted"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "aiChangeGuard.checkpoint",
+          "when": "view == aiChangeGuard.timeline",
+          "group": "navigation"
+        },
+        {
+          "command": "aiChangeGuard.seal",
+          "when": "view == aiChangeGuard.timeline",
+          "group": "navigation"
+        },
+        {
+          "command": "aiChangeGuard.externalTimeline",
+          "when": "view == aiChangeGuard.timeline",
+          "group": "navigation"
+        },
+        {
+          "command": "aiChangeGuard.refreshTimeline",
+          "when": "view == aiChangeGuard.timeline",
+          "group": "navigation"
+        }
+      ]
+    }
+  }
+}

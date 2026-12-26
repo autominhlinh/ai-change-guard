@@ -1,0 +1,64 @@
+{
+  "manifest_version": "0.3",
+  "name": "ai-change-guard-recovery",
+  "display_name": "AI Change Guard Recovery",
+  "version": "0.7.0-dev.1",
+  "description": "Reserve selected files across agents, capture local edits and check recovery conflicts.",
+  "author": {
+    "name": "Web Growth Guard contributors",
+    "url": "https://github.com/autominhlinh/web-growth-guard-examples"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/autominhlinh/ai-change-guard.git"
+  },
+  "homepage": "https://github.com/autominhlinh/ai-change-guard",
+  "documentation": "https://github.com/autominhlinh/ai-change-guard/blob/main/AGENTS-GUIDE.md",
+  "support": "https://github.com/autominhlinh/ai-change-guard/issues",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "server.cjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server.cjs",
+        "--checkpoint-config",
+        "${user_config.config}"
+      ]
+    }
+  },
+  "compatibility": {
+    "runtimes": {
+      "node": ">=22.0.0"
+    }
+  },
+  "tools_generated": false,
+  "keywords": [
+    "recovery",
+    "checkpoint",
+    "review"
+  ],
+  "user_config": {
+    "config": {
+      "type": "file",
+      "title": "Private recovery configuration",
+      "description": "Choose a trusted JSON file outside the project. Each task needs a new private vault. Selected text is stored locally as plaintext.",
+      "required": true
+    }
+  },
+  "tools": [
+    {
+      "name": "checkpoint_begin",
+      "description": "Reserve and capture selected files before editing. Stop on BUSY."
+    },
+    {
+      "name": "checkpoint_seal",
+      "description": "Seal the saved edit once."
+    },
+    {
+      "name": "recovery_plan",
+      "description": "Count proposed actions and conflicts without exposing file contents."
+    }
+  ]
+}
