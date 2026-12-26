@@ -57,9 +57,23 @@ export function recoveryCommands(ctx,target) {
     // Normalize only the workspace boundary, never resolve selected links.
     const opened=vscode.workspace.workspaceFolders[0].uri.fsPath
     const names=selection.map(u=>{
-      const relative=path.relative(opened,u.fsPath)
-      const inside=!path.isAbsolute(relative) && relative!=='..' && !relative.startsWith('..'+path.sep)
-      return (inside ? relative : path.relative(root,u.fsPath)).split(path.sep).join('/')
+      // A picker may return /var/... while the folder was opened through
+      // another alias. Resolve only the possible root at each boundary.
+      // Preserve every selected component for safeList and capture.
+      for (const base of [opened,root]) {
+        const relative=path.relative(base,u.fsPath)
+        if(!path.isAbsolute(relative) && relative!=='..' && !relative.startsWith('..'+path.sep))
+          return relative.split(path.sep).join('/')
+      }
+      let candidate=path.dirname(u.fsPath)
+      for(let depth=0;depth<24;depth++) {
+        if(fs.realpathSync(candidate)===root)
+          return path.relative(candidate,u.fsPath).split(path.sep).join('/')
+        const up=path.dirname(candidate)
+        if(up===candidate)break
+        candidate=up
+      }
+      throw Error('WORKSPACE')
     })
     const confirm=await vscode.window.showWarningMessage(
       'Save '+names.length+' files as plaintext in local extension storage? Exclude secrets and keep a separate backup.',

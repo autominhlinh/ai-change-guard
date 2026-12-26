@@ -96,8 +96,22 @@ test('editor session, trust, dirty files, diagnostics, stale state and detachmen
   fs.writeFileSync(other,'changed')
   vscode.window.showOpenDialog=async()=>[uri(path.dirname(path.dirname(manifest)))]
   assert.equal(await commands.externalTimeline(),'EXPORTED')
+  const secondAlias=path.join(folder,'another-view')
+  fs.symlinkSync(root,secondAlias,'junction')
+  vscode.window.showOpenDialog=async()=>[uri(path.join(secondAlias,'Card.tsx'))]
+  await commands.checkpoint()
+  assert.ok(state.get('recoverySession04')?.before)
+  await commands.seal()
+  await commands.detach()
+  const linked=path.join(root,'linked')
+  fs.symlinkSync(path.dirname(policy),linked,'junction')
+  vscode.window.showOpenDialog=async()=>[uri(path.join(alias,'linked','work','Card.tsx'))]
+  await commands.checkpoint()
+  assert.equal(state.get('recoverySession04'),undefined)
+  fs.unlinkSync(linked)
   vscode.window.showOpenDialog=async()=>[uri(file)]
   await commands.checkpoint();
+  assert.ok(state.get('recoverySession04')?.before)
   await commands.detach();assert.match(warnings.pop(),/Seal/);
   await commands.seal();await commands.detach();
 });
