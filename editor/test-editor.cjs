@@ -131,4 +131,41 @@ test('editor session, trust, dirty files, diagnostics, stale state and detachmen
   assert.ok(state.get('recoverySession04')?.before)
   await commands.detach();assert.match(warnings.pop(),/Seal/);
   await commands.seal();await commands.detach();
+  const {kit}=await import('../desktop/kit.mjs')
+  const home=path.join(folder,'handoff')
+  fs.writeFileSync(file,'export const Card = () => <span/>')
+  const watch=path.join(root,'fee.mjs')
+  fs.writeFileSync(watch,'export const fee=5')
+  kit('install',root,home,'manual')
+  const task=kit('begin',home,'--edit','Card.tsx','--watch','fee.mjs')
+  vscode.window.showOpenDialog=async()=>[uri(home)]
+  vscode.workspace.workspaceFolders=[{uri:uri(root)}]
+  vscode.workspace.isTrusted=false
+  await commands.continuity()
+  assert.match(warnings.pop(),/trusted/)
+  vscode.workspace.isTrusted=true
+  vscode.workspace.textDocuments=[{isDirty:true}]
+  await commands.continuity()
+  assert.match(warnings.pop(),/Save/)
+  vscode.workspace.textDocuments=[]
+  vscode.window.showWarningMessage=async (text,opts,action)=>{warnings.push(text);return action}
+  vscode.window.showInputBox=async ()=>'Review the button'
+  assert.equal(await commands.continuity(),'MATCH')
+  assert.equal(await commands.markTask(),'SAVED')
+  vscode.window.showInputBox=async()=>{
+    fs.writeFileSync(file,'export const Card = () => <div/>')
+    return 'Updated'
+  }
+  await commands.offerTask()
+  assert.match(warnings.pop(),/Stopped/)
+  assert.notEqual(kit('inspect',home,task.id).mode,'OFFERED')
+  vscode.window.showInputBox=async ()=>'Test narrow screens'
+  assert.equal(await commands.offerTask(),'OFFERED')
+  assert.equal(kit('inspect',home,task.id).localNote.tests,'Test narrow screens')
+  await commands.offerTask()
+  assert.match(warnings.pop(),/Claim/)
+  fs.writeFileSync(watch,'export const fee=9')
+  await commands.continuity()
+  assert.match(warnings.pop(),/Stop edits/)
+  assert.equal(kit('inspect',home,task.id).mode,'STOP')
 });

@@ -10,7 +10,7 @@
     "@modelcontextprotocol/sdk": "1.32.3"
   },
   "scripts": {
-    "test": "node --test test.mjs workflow-test.mjs daily-test.mjs relay-test.mjs kit-test.mjs && node daily-trial.mjs",
+    "test": "node --test test.mjs workflow-test.mjs daily-test.mjs relay-test.mjs kit-test.mjs continuity-test.mjs && node daily-trial.mjs",
     "bench": "node benchmark.mjs run"
   }
 }

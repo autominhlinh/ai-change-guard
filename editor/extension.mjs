@@ -1,3 +1,4 @@
+import {registerContinuity} from './continuity.mjs';
 import {recoveryCommands} from './recovery.mjs';
 import * as vscode from 'vscode';
 import {mkdirSync,mkdtempSync,realpathSync} from 'node:fs';
@@ -5,6 +6,7 @@ import {join,relative,isAbsolute,sep} from 'node:path';
 import {start,inspect} from '../ai-change-guard/scripts/guard.mjs';
 
 export function activate(ctx){
+  registerContinuity(ctx);
   const panel=vscode.window.createOutputChannel('AI Change Guard');
   const diagnostics=vscode.languages.createDiagnosticCollection('ai-change-guard');
   const badge=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left,45);

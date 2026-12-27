@@ -21,6 +21,13 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
       - run: npm test
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Exercise the desktop handoff offscreen
+        run: |
+          python -m pip install --disable-pip-version-check PySide6-Essentials==6.11.2
+          python desktop/test_continuity.py
       - run: node recovery/race.mjs
       - run: node recovery/safety.mjs
       - run: node recovery/start.mjs

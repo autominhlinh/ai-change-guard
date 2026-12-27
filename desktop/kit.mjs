@@ -146,6 +146,16 @@ function uninstall(kit){
   return {removed:true,recordsKept:true}
 }
 
+// GUI callers pass notes in memory. Keep their contents out of process arguments.
+export function recordProgress(command,folder,id,ticket,writer,memo){
+  check(['mark','offer'].includes(command),'BAD_ACTION')
+  const {home}=loadKit(folder)
+  const file=path.join(home,'progress-'+randomUUID()+'.json')
+  save(file,memo)
+  try{return kit(command,home,id,ticket,file,'--writer',writer)}
+  finally{fs.unlinkSync(file)}
+}
+
 export function kit(command,folder,...args){
   check(typeof folder==='string','USAGE')
   if(['plan','install'].includes(command)){
@@ -164,6 +174,7 @@ export function kit(command,folder,...args){
 function dispatch(command,folder,args){
   const ctx=loadKit(folder)
   const {base,keys,home,root,removed}=ctx
+  if(command==='project'&&!args.length)return {root}
   if(['doctor','uninstall','board','inbox'].includes(command)){
     check(!args.length,'USAGE')
     if(command==='uninstall')return uninstall(ctx)
@@ -195,9 +206,12 @@ function dispatch(command,folder,args){
   const [id,arg,extra]=args
   return daily(base,command,id,arg,extra,writer)
 }
-if(process.argv[1]&&fs.realpathSync(process.argv[1])===fileURLToPath(import.meta.url)){
+if(typeof WGG_BUNDLE==='undefined'&&process.argv[1]&&fs.realpathSync(process.argv[1])===fileURLToPath(import.meta.url)){
   try{
-    const result=kit(...process.argv.slice(2))
+    const args=process.argv.slice(2)
+    const result=args[0]==='progress'&&args.length===6
+      ?recordProgress(...args.slice(1),JSON.parse(fs.readFileSync(0,'utf8')))
+      :kit(...args)
     console.log(JSON.stringify(result,null,2))
     if(result.held)process.exitCode=1
   }catch(e){

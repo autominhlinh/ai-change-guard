@@ -2,6 +2,8 @@
 
 **Undo an agent's unwanted edit without losing your unfinished work.** Capture selected files before editing, seal the result, then preview a separate recovery copy. Your working files stay in place during review.
 
+**Lost the chat halfway through an edit?** [Practice a handoff](https://autominhlinh.github.io/ai-change-guard/continue/) with a fictional coffee order. For your own local copy, open the [desktop inbox](desktop/README.md) or [VS Code commands](editor/README.md) from source. The existing downloads are unchanged.
+
 [Set up the Agent Continuity Kit](desktop/KIT.md) | [Try Desktop Beta 2](https://autominhlinh.github.io/ai-change-guard/desktop/) | [Rehearse a project handoff](desktop/PROJECT.md) | [Guard in daily work](desktop/DAILY.md) | [Resume an interrupted task](desktop/RELAY.md)
 
 [Play Keep or Undo?](https://autominhlinh.github.io/ai-change-guard/learn/) · [Try the Agent workshop](https://autominhlinh.github.io/ai-change-guard/learn/workshop.html) · [Evaluate an agent](WORKSHOP.md) · [Write a handoff](https://autominhlinh.github.io/ai-change-guard/learn/#tools) · [Connect a local profile from source](PRACTICE.md)

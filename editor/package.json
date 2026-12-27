@@ -37,6 +37,24 @@
   "contributes": {
     "commands": [
       {
+        "command": "aiChangeGuard.continuity",
+        "title": "Open Continuity Inbox",
+        "category": "AI Change Guard",
+        "icon": "$(inbox)"
+      },
+      {
+        "command": "aiChangeGuard.markTask",
+        "title": "Save Task Checkpoint",
+        "category": "AI Change Guard",
+        "icon": "$(save)"
+      },
+      {
+        "command": "aiChangeGuard.offerTask",
+        "title": "Offer Task to Another Agent",
+        "category": "AI Change Guard",
+        "icon": "$(arrow-swap)"
+      },
+      {
         "command": "aiChangeGuard.sharedCheckpoint",
         "title": "Connect a Local Profile for One Checkpoint",
         "category": "AI Change Guard"
@@ -124,6 +142,21 @@
     },
     "menus": {
       "view/title": [
+        {
+          "command": "aiChangeGuard.continuity",
+          "when": "view == aiChangeGuard.timeline",
+          "group": "navigation@2"
+        },
+        {
+          "command": "aiChangeGuard.markTask",
+          "when": "view == aiChangeGuard.timeline",
+          "group": "continuity"
+        },
+        {
+          "command": "aiChangeGuard.offerTask",
+          "when": "view == aiChangeGuard.timeline",
+          "group": "navigation@2"
+        },
         {
           "command": "aiChangeGuard.dashboard",
           "when": "view == aiChangeGuard.timeline",
