@@ -37,6 +37,11 @@
   "contributes": {
     "commands": [
       {
+        "command": "aiChangeGuard.sharedCheckpoint",
+        "title": "Connect a Local Profile for One Checkpoint",
+        "category": "AI Change Guard"
+      },
+      {
         "command": "aiChangeGuard.practice",
         "title": "Practice Recovery on a Sample Checkout",
         "category": "AI Change Guard"

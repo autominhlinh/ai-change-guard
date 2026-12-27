@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 210">
+<defs>
+<linearGradient id="cloth" x2="1" y2=".3"><stop stop-color="#e1bc84"/><stop offset=".15" stop-color="#fff1cf"/><stop offset=".8" stop-color="#f4d9a4"/><stop offset="1" stop-color="#e4bb7c"/></linearGradient>
+<path id="strap" d="M96 80Q96 13 129 13T162 80" fill="none"/>
+<path id="petal" d="M130 121C116 111 114 84 130 83S145 109 130 121" fill="#fff7de" stroke="#164c39" stroke-width="2.4"/>
+</defs>
+<ellipse cx="135" cy="192" rx="87" ry="9" fill="#215d44" opacity=".19"/>
+<g transform="rotate(-7 130 110)">
+<use href="#strap" stroke="#433d28" stroke-width="15"/><use href="#strap" stroke="#dfb374" stroke-width="11"/>
+<path d="M53 59L63 180L75 192H191L209 177L205 59Z" fill="#d3a364" stroke="#433d28" stroke-width="3"/>
+<path d="M53 59H205L190 191H75Z" fill="url(#cloth)" stroke="#433d28" stroke-width="3" stroke-linejoin="round"/>
+<path d="M57 71H201M73 176L85 188M192 176L181 189" fill="none" stroke="#946d42" stroke-dasharray="3 2"/>
+<use href="#strap" stroke="#433d28" stroke-width="13" transform="translate(-5 5)"/>
+<use href="#strap" stroke="#ffedc1" stroke-width="9" transform="translate(-5 5)"/>
+<g transform="translate(1 12)"><use href="#petal"/><use href="#petal" transform="rotate(45 130 121)"/><use href="#petal" transform="rotate(90 130 121)"/><use href="#petal" transform="rotate(135 130 121)"/><use href="#petal" transform="rotate(180 130 121)"/><use href="#petal" transform="rotate(225 130 121)"/><use href="#petal" transform="rotate(270 130 121)"/><use href="#petal" transform="rotate(315 130 121)"/><circle cx="130" cy="121" r="14" stroke="#164c39" stroke-width="2.4" fill="#ffbc28"/></g>
+</g>
+<path d="M32 49v24m-12-12h24m173 52v18m-9-9h18m-2-89v18m-9-9h18" stroke="#206c4f" stroke-width="4" stroke-linecap="round"/>
+</svg>

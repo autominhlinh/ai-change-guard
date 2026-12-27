@@ -2,6 +2,8 @@
 
 **Undo an agent's unwanted edit without losing your unfinished work.** Capture selected files before editing, seal the result, then preview a separate recovery copy. Your working files stay in place during review.
 
+[Play Keep or Undo?](https://autominhlinh.github.io/ai-change-guard/learn/) · [Write a handoff](https://autominhlinh.github.io/ai-change-guard/learn/#tools) · [Connect a local profile from source](PRACTICE.md)
+
 [Try the interactive recovery demo](https://autominhlinh.github.io/ai-change-guard/) · [Connect a coding agent](AGENTS-GUIDE.md) · [Report a technical result](https://github.com/autominhlinh/ai-change-guard/issues/new/choose)
 
 **New in 0.9.0** · [Practice a two-file recovery](LAB.md) in VS Code or the portable ZIP. Run a trusted foreground task with a checkpoint and review its results on a local task board. [Test your own adapter on 120 cases](lab/README.md).

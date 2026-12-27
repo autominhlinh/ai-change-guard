@@ -85,6 +85,7 @@ export function activate(ctx){
       catch(e){
         reset();
         const messages=new Map([
+          ['PROFILE','Use a local profile created with agent.mjs init. Check for missing or oversized files.'],
           ['WORKSPACE','Open one trusted local folder.'],
           ['UNSEALED','Seal the captured edit before detaching. Keep other writers paused.'],
           ['BUSY','A selected file is reserved by another session. Do not edit until it is released.'],

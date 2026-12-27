@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { directory, disjoint, safeList, inspectSelection, recover } from './recovery/recover.mjs'
+import {reservationStatus} from './recovery/coordinate.mjs'
 import {board,saveBoard} from './recovery/board.mjs'
 import {choose} from './recovery/timeline.mjs'
 import {runParts} from './recovery/parts.mjs'
@@ -61,6 +62,25 @@ if (typeof WGG_SERVER==='undefined' && process.argv[1] && pathToFileURL(process.
       const report=runParts([mode==='review'?'list':'export',root,row.vault,row.sealed,...args.slice(1)])
       console.log(JSON.stringify(report))
       if(report.status==='CONFLICT')process.exitCode=1
+    } else if(mode==='outcome' && args.length===1) {
+      const {root,parent}=profile(path.resolve(config))
+      const rows=timeline(root,parent).filter(r=>r.id===args[0])
+      const row=rows.length===1?rows[0]:undefined
+      const usable=row && ['READY','PARTIAL'].includes(row.status)
+      const report=usable?{
+        state:row.status,selected:row.files,changed:row.changed,conflicts:row.conflicts,
+        next:row.conflicts?'REVIEW_CONFLICTS':'PREVIEW'
+      }:{state:'UNKNOWN',next:'STOP_AND_INSPECT'}
+      console.log(JSON.stringify({...report,scope:'checkpoint-only',freshness:'at-read',
+        checks:'unknown',recheckBeforeWrite:true,canApply:false}))
+      process.exitCode=!usable?2:row.conflicts?1:0
+    } else if(mode==='readiness' && !args.length) {
+      const {root,parent,files}=profile(path.resolve(config))
+      const info=inspectSelection(root,files)
+      const status=reservationStatus(root,parent,files)
+      const state=status.busy?'BUSY':info.missing||info.whole||info.nearLimit?'REVIEW':'AVAILABLE'
+      console.log(JSON.stringify({...status,state,missing:info.missing,checks:'selection-only',recheckBeforeWrite:true}))
+      process.exitCode=state==='BUSY'?3:state==='REVIEW'?2:0
     } else if (mode === 'check' && !args.length) {
       const {root,files}=session(config)
       console.log(JSON.stringify(inspectSelection(root,files)))

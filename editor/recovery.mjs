@@ -1,7 +1,9 @@
 import {drill} from '../lab/drill.mjs'
 import { registerTimeline } from './tree.mjs'
 import { directory, disjoint, inspectSelection } from '../recovery/recover.mjs'
-import {reserve,finish} from '../recovery/coordinate.mjs'
+import {profile} from '../recovery/protect.mjs'
+import {selectionRevision} from '../recovery/recover.mjs'
+import {reserve,finish,reservationStatus} from '../recovery/coordinate.mjs'
 import {timeline,choose} from '../recovery/timeline.mjs'
 import {history,dashboard} from '../recovery/history.mjs'
 import {compose} from '../recovery/merge.mjs'
@@ -42,6 +44,48 @@ export function recoveryCommands(ctx,target) {
     if(!path.isAbsolute(rel) && rel!=='..' && !rel.startsWith('..'+path.sep))throw Error('WORKSPACE')
     fs.mkdirSync(store,{recursive:true,mode:0o700})
     return fs.realpathSync(store)
+  }
+  // Opt in for one task. No path or credential is saved as a preference.
+  async function sharedCheckpoint() {
+    if(state())throw Error('ACTIVE_RECOVERY')
+    const root=target()
+    clean(root)
+    const selection=await vscode.window.showOpenDialog({
+      title:'Choose a trusted Guard profile outside the project',
+      canSelectFiles:true,canSelectFolders:false,canSelectMany:false,filters:{Profile:['json']}
+    })
+    if(!selection?.length)return
+    if(selection.length!==1 || selection[0].scheme!=='file')throw Error('WORKSPACE')
+    const filename=selection[0].fsPath
+    function inspect() {
+      clean(root)
+      const p=profile(filename)
+      if(directory(p.root)!==root)throw Error('WORKSPACE')
+      const parent=directory(p.parent)
+      disjoint(root,parent)
+      disjoint(root,directory(path.dirname(filename)))
+      if(parent!==path.join(directory(path.dirname(filename)),'sessions'))throw Error('PROFILE')
+      const info=inspectSelection(root,p.files)
+      if(info.whole || info.nearLimit || info.missing)throw Error('PROFILE')
+      if(reservationStatus(root,parent,p.files).busy)throw Error('BUSY')
+      return {parent,files:p.files,bytes:info.bytes,
+        revision:selectionRevision(root,p.files),warnings:info.warnings}
+    }
+    const checked=inspect()
+    const answer=await vscode.window.showWarningMessage(
+      'Capture '+checked.files.length+' saved files ('+checked.bytes+' bytes) in plaintext for this task?',
+      {modal:true,detail:[
+        'Project: '+root, 'Sessions: '+checked.parent,
+        'Only cooperating writers using this same folder share reservations.',
+        'Exclude secrets. Keep an independent backup.',...checked.warnings,...checked.files
+      ].join('\n')},'Capture shared checkpoint')
+    if(answer!=='Capture shared checkpoint')return
+    if(JSON.stringify(checked)!==JSON.stringify(inspect()))throw Error('STALE_PLAN')
+    const vault=path.join(checked.parent,'run-'+randomUUID())
+    const {before}=reserve(root,vault,checked.files,checked.revision)
+    await ctx.workspaceState.update(key,{root,vault,before,names:checked.files})
+    vscode.window.showInformationMessage('Shared checkpoint captured. Seal the edit before another writer starts.')
+    return 'STARTED'
   }
   async function checkpoint() {
     if(state())throw Error('ACTIVE_RECOVERY')
@@ -202,7 +246,7 @@ export function recoveryCommands(ctx,target) {
     if(state()?.names && !state()?.sealed)throw Error('UNSEALED')
     clear()
     await ctx.workspaceState.update(key,undefined)
-    vscode.window.showInformationMessage('Recovery detached. Private checkpoint and export files remain in local extension storage.')
+    vscode.window.showInformationMessage('Recovery detached. Private checkpoint and export files remain in their original local folders.')
   }
   async function checkpoints(){
     const root=target()
@@ -253,5 +297,5 @@ export function recoveryCommands(ctx,target) {
     return result
   }
   const refresh=fn=>async()=>{try{return await fn()}finally{tree.refreshTimeline()}}
-  return {practice,dashboard:openDashboard,checkpoint:refresh(checkpoint),seal:refresh(seal),preview,detach,checkpoints,browse,externalTimeline,...tree}
+  return {sharedCheckpoint:refresh(sharedCheckpoint),practice,dashboard:openDashboard,checkpoint:refresh(checkpoint),seal:refresh(seal),preview,detach,checkpoints,browse,externalTimeline,...tree}
 }

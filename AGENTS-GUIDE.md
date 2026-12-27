@@ -12,6 +12,8 @@ node agent.mjs init /private/demo/profile.json /work/demo src/cart.js src/cart.c
 
 This writes a new profile once, with the project root, selection and a sessions folder beside the profile. Use the same trusted sessions folder for all cooperating writers in this project. Keep it out of Git. Use a separate directory per project.
 
+For a source build, see [shared editor capture and read-only agent checks](PRACTICE.md#use-the-same-project-from-different-tools). These additions are outside the 0.9.0 packages.
+
 ## Choose one capture method per task
 
 ### Inspect first or protect a command automatically

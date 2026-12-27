@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
-import { recover, sealSelection, directory, safeList, disjoint } from './recover.mjs'
+import { beginReviewed, sealSelection, directory, safeList, disjoint } from './recover.mjs'
 
 const key = value => createHash('sha256').update(value.normalize('NFC').toLowerCase()).digest('hex')
 const fail = reason => { throw Object.assign(Error(reason), { reason }) }
@@ -31,7 +31,13 @@ function release(paths,owner) {
   for(const p of paths) fs.unlinkSync(p)
 }
 
-export function reserve(root,vault,files) {
+export function reservationStatus(root,parent,files) {
+  const paths=claims(root,path.join(parent,'probe'),files)
+  const busy=paths.filter(p=>fs.lstatSync(p,{throwIfNoEntry:false})).length
+  return {selected:paths.length,busy,claimed:false,coverage:'same-session-folder-only'}
+}
+
+export function reserve(root,vault,files,revision) {
   const paths=claims(root,vault,files)
   const held=[],owner=randomUUID()
   try {
@@ -40,7 +46,7 @@ export function reserve(root,vault,files) {
       catch(e) { if(e.code==='EEXIST')fail('BUSY');throw e }
       held.push(p)
     }
-    const r=recover('begin',root,vault,...files)
+    const r=beginReviewed(root,vault,files,revision)
     put(path.join(vault,'reservation.json'),{owner,before:r.before})
     return r
   } catch(e) {
