@@ -79,7 +79,7 @@ export function workflow(parent,op,id,extra){
   put(item(step),result)
   return {...result,step}
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+if(typeof WGG_BUNDLE==='undefined'&&process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   try{
     const [base,op,id,arg,...more]=process.argv.slice(2)
     check(!more.length&&!!id&&(['seal','resume','verify'].includes(op)===(arg!==undefined)))

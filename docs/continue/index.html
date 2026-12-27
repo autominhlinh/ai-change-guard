@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Picking up after a coding agent stops · AI Change Guard</title>
+<meta name="description" content="Practice handing off a half-finished checkout. Compare the last checkpoint with saved files before another agent takes over.">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><a href="../"><svg viewBox="0 0 28 30" width="26" height="28" aria-hidden="true"><path fill="#145943" d="M14 0 27 5v9Q26 24 14 30 2 24 1 14V5Z"/><path fill="none" stroke="#f5ff8f" stroke-width="3" d="m7 14 5 5 9-10"/></svg>AI Change Guard</a><button id="reset">↺ Start over</button></header>
+<main>
+<div class="intro"><p class="eyebrow">Continuity Kit &nbsp; / &nbsp; Practice desk</p>
+<h1>The chat stopped. What changed?</h1>
+<p>You asked for a wider order button. The first agent ran out of quota. Decide what the next agent can safely keep.</p></div>
+<div class="desk">
+<section class="scene" aria-label="Sample checkout">
+<div class="tabs"><button id="saved" aria-pressed="false">Checkpoint</button><button id="current" aria-pressed="true">Working files</button><button id="copy" hidden aria-pressed="false">Copy</button></div>
+<article>
+<div class="billhead"><strong>Daybreak</strong><small>ORDER 074</small></div>
+<div class="food">
+<svg width="100" height="74" viewBox="0 0 128 94" role="img" aria-label="Two coffee cups on a tray">
+<ellipse cx="65" cy="72" rx="58" ry="17" fill="#e8b7a1"/>
+<g stroke="#502d21" stroke-width="2.4" stroke-linejoin="round">
+<path d="M80 33c39-23 46 19 8 22" fill="none" stroke-width="8"/>
+<path d="M80 33c39-23 46 19 8 22" fill="none" stroke="#fff5de" stroke-width="4"/>
+<path fill="#ee734e" d="M44 22q2 45 25 46t28-46Z"/>
+<ellipse cx="70.5" cy="22" rx="26.5" ry="11" fill="#fff5de"/>
+<ellipse cx="70" cy="24" rx="21" ry="7" fill="#60321f"/>
+<path fill="none" stroke="#f7d5aa" d="M60 22q-2 4 9 5t10-5q-6-5-14 1"/>
+<path d="M36 50C9 30 4 67 37 66" fill="none" stroke-width="8"/>
+<path d="M36 50C9 30 4 67 37 66" fill="none" stroke="#fff5de" stroke-width="4"/>
+<path fill="#ffc247" d="M26 41q4 39 26 39t28-39Z"/>
+<ellipse cx="53" cy="41" rx="27" ry="11" fill="#fff5de"/>
+<ellipse cx="53" cy="43" rx="21" ry="7" fill="#713421"/>
+<path d="M52 47q-16-7-6-7l6 2q9-7 11 0Z" fill="#f5d7ae" stroke="none"/>
+</g></svg>
+<div><b>Oat latte × 2</b><small>Pickup · Window 3</small></div>
+</div>
+<p>Drinks <span>$12.00</span></p>
+<p>Service fee <span id="fee"></span></p>
+<p class="total">Total <span id="total"></span></p>
+<div id="order">Place order</div>
+</article>
+<div id="caption" aria-live="polite"></div>
+</section>
+<section class="review" aria-label="Handoff decisions">
+<p class="eyebrow" id="step"></p>
+<h2 id="title" tabindex="-1"></h2>
+<p id="story"></p>
+<div id="files"></div>
+<div id="actions"></div>
+<p id="feedback" role="status"></p>
+</section>
+</div>
+<footer><span>Fictional checkout · No file access or uploads</span>
+<a href="https://github.com/autominhlinh/ai-change-guard/blob/main/desktop/README.md">Try the kit on a local copy ↗</a></footer>
+</main>
+</body>
+</html>

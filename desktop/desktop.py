@@ -1,6 +1,7 @@
 """Local desktop prototype. No server, telemetry or execution of user project code."""
 from pathlib import Path
 import note_lock
+from continuity import Continuity
 import json, os, shutil, subprocess, sys, tempfile, difflib
 from PySide6.QtCore import Qt, QStandardPaths, QUrl
 from PySide6.QtGui import QFont, QDesktopServices
@@ -67,7 +68,7 @@ def row(layout,*widgets):
 
 class GuardError(Exception): pass
 
-class Desktop(QMainWindow):
+class Desktop(Continuity, QMainWindow):
     def __init__(self, area):
         super().__init__()
         self.setWindowTitle('AI Change Guard   /   Desktop beta 2')
@@ -95,7 +96,7 @@ class Desktop(QMainWindow):
         nav.addSpacing(32)
         for title,fn in [('Overview',self.home),('New checkpoint',self.new),
                          ('Review changes',self.refresh),('Agent handoff',self.memory),
-                         ('Practice projects',self.practice)]:
+                         ('Practice projects',self.practice),('Continuity Kit',self.continuity)]:
             b=button(title,fn)
             b.setCheckable(True)
             b.setEnabled(title not in ['Review changes','Agent handoff'])
@@ -212,7 +213,7 @@ class Desktop(QMainWindow):
             self.populate()
         if data['broken']:
             self.box.addWidget(label(str(data['broken'])+' unreadable session(s). Keep the storage folder intact and inspect the records.','alert'))
-        self.box.addWidget(label('Windows protects new desktop notes. Snapshots, older notes and titles are plain text. Keep storage private.','small'))
+        self.box.addWidget(label('Windows protects new legacy notes. Kit notes, snapshots and titles are plain text. Keep storage private.','small'))
 
     def populate(self,*_):
         while self.cards.count():

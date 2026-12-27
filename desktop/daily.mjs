@@ -233,7 +233,7 @@ export function daily(parent,op,key,arg,extra,writer){
     if(read(lock).token===token)fs.unlinkSync(lock)
   }
 }
-if(process.argv[1]&&fs.realpathSync(process.argv[1])===fileURLToPath(import.meta.url)){
+if(typeof WGG_BUNDLE==='undefined'&&process.argv[1]&&fs.realpathSync(process.argv[1])===fileURLToPath(import.meta.url)){
   try{
     const args=process.argv.slice(2)
     const flag=args.at(-2)==='--writer'

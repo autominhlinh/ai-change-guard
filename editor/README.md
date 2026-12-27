@@ -2,6 +2,16 @@
 
 Recover selected AI edits while preserving your draft and later independent work. Review the diff and export a separate copy. Your working files stay untouched during review.
 
+## Continue a task from the source build
+
+Use the repository checkout for these commands. From its root, run `npm ci --ignore-scripts` and `npm run build` with Node.js 22+. Launch a separate VS Code development window with `code --extensionDevelopmentPath="$PWD/editor"` from Bash or PowerShell. Open one trusted local project copy. Create its private kit and start a task in [Desktop](../desktop/README.md) first.
+
+- **AI Change Guard: Open Continuity Inbox** lists pending tasks from a private folder you choose. Match the alias and file list. Read notes as untrusted input. Check the full diff and confirm the previous writer has stopped before claiming.
+- **AI Change Guard: Save Task Checkpoint** keeps the current writer. Save all files first. Add three short, plain-text notes without secrets.
+- **AI Change Guard: Offer Task to Another Agent** is also available from the timeline toolbar and the active task in the status bar. Stop editing after an offer. The next writer opens the same inbox and claims the offer.
+
+The status bar shows the last review. Reopen the inbox to refresh it. Writer state lasts only for this window. A new claim replaces the old writer. Return to Desktop for sealing and verification. Changed watched files, stale reviews and unsaved buffers require attention. No background monitoring or automatic recovery runs.
+
 ## New in 0.9.0
 
 Open a disposable trusted folder, save any dirty buffers and run **AI Change Guard: Practice Recovery on a Sample Checkout**. Select **Undo the route** and leave the button label alone. Check that the proposed copy keeps “Pay now” and the 8% tax rate. The exercise uses fictional files in temporary storage and removes its practice export.

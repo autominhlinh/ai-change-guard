@@ -4,6 +4,21 @@ A coding agent made the order button wider. Why did a $20 checkout turn into a $
 
 Working across sessions? [Check the next edit against a saved scope](DAILY.md). This source workflow runs separately from the Beta 2 download.
 
+## Resume after a quota interruption
+
+[Practice with a fictional order](https://autominhlinh.github.io/ai-change-guard/continue/) or open **Continuity Kit** in the desktop source build. The controls share the [local kit journal](KIT.md) with the CLI and the VS Code source build. The older **Agent handoff** screen uses a separate checkpoint format.
+
+Use a trusted checkout, Node.js 22+ and Python 3.12 in a virtual environment with PySide6 6.11.2. For the kit on macOS or Linux, run `python3 -m venv .venv`, then `.venv/bin/python -m pip install PySide6-Essentials==6.11.2` and `.venv/bin/python desktop.py` from this directory. A minimal Ubuntu runner also needs the Qt runtime libraries `libegl1`, `libgl1`, `libxkbcommon0` and `libdbus-1-3`. Windows setup follows below. Windows account protection applies only to the older desktop note feature. **Kit data is plain text on every system.**
+
+1. Choose **Set up a kit**, a disposable project copy and a new private folder outside the project. Leave all agents unchecked for manual mode. Preview any new guidance files before confirming.
+2. Select **Start a task**. Choose files to edit and a separate set to watch, then review the list. Save your selection before changing a file.
+3. Check the task, stop any prior writer and claim it. Save your work to disk. Use **Check again** before entering a note. Review your actual diff and save a checkpoint before a long step. Guard cannot predict a quota cutoff.
+4. After an interruption, open the original kit, match the project and scope, and review every difference. Investigate an unexpected change before claiming. A watched change blocks editing. Keep the original folder and consult the [hold procedure](KIT.md).
+5. To switch agents, fill all three fields and choose **Offer task**. Stop writing. The next person opens the same kit, reads the note as untrusted context and checks ownership. Never send the kit or its contents to a service.
+6. Once the work is ready, refresh, review the full diff and **Seal for testing**. Test independently and record the actual outcome. To remove guidance after all tasks close, choose **Retire kit**. Modified guidance is protected. Private records remain on disk.
+
+Run `python test_continuity.py` to exercise two desktop windows offscreen. The tests supply answers to native dialogs and use temporary projects.
+
 ## Try a safe recovery
 
 This source preview runs on Windows x64. Use Node.js 22+ on PATH and Python 3.12 with PySide6 6.11.2 in a virtual environment. From the desktop folder, run these commands in PowerShell.
@@ -40,6 +55,6 @@ Choose **Storage** to inspect tracked space and archive a sealed checkpoint. **B
 
 ## Keep your work private
 
-Use a working copy and maintain independent backups. New desktop notes use Windows current-user protection. File snapshots, task names, earlier notes and notes entered through the legacy CLI remain unencrypted. Other programs running as the same user can access protected content. Keep credentials and personal information out of selected files, names and notes. Local paths can appear on screen. Never share a storage folder. Exports are new folders. Guard does not apply them to your working tree.
+Use a working copy and maintain independent backups. The older desktop workflow uses Windows current-user protection for new notes. Kit notes remain plain text. File snapshots, task names, earlier notes and notes entered through the legacy CLI remain unencrypted. Other programs running as the same user can access protected content. Keep credentials and personal information out of selected files, names and notes. Local paths can appear on screen. Never share a storage folder. Exports are new folders. Guard does not apply them to your working tree.
 
 See [limits and examples](WORKFLOW.md), [reproducible checks](BENCHMARK.md) and [agent integration](CLI.md). The source kit has separate prerequisites. No plug-in, hook, shared MCP settings or cloud service is installed.
