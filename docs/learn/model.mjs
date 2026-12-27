@@ -1,54 +1,72 @@
-// Each case has a separate observation and a later human change.
+// The outcomes are scripted. A learner must test the chosen version.
 export const cases = [
   {
     title:'Checkout', item:'Market tote', detail:'Natural canvas', price:'$24.00',
-    goal:'Make the checkout button easier to tap on a phone.',
-    preserve:'Keep Friday delivery and create one order per tap.',
+    goal:'Make the order button easier to tap.',
+    preserve:'Keep the Friday delivery update and place one order per tap.',
     verify:'Tap once. Check the order count, button size and delivery day.',
     button:['Buy','Place order'], note:['Arrives Thursday','Arrives Friday'],
-    noun:'order', changed:'the wider button', lost:'Friday delivery',
-    problem:'Both the click handler and the form submit handler place an order.',
-    repair:'Use the form submit handler alone.',
-    code:'button.onclick = placeOrder  // remove this line\nform.onsubmit = placeOrder   // keep this one',
-    duplicate:true
+    noun:'order', counts:[1,2,1], decision:'repair', target:'fixed',
+    question:'Why would a full undo be risky?',
+    reasons:['The original button places two orders.', 'We would lose the Friday delivery update.', 'The price would change.'],
+    answer:1,
+    problem:'A tap can also submit the form. Here both actions placed an order. The repair keeps the larger button and the later delivery change, then lets the form place the order once.',
+    code:'// Remove the extra click action\nform.onsubmit = placeOrder',
+    keep:'A customer would get two orders from one tap. Check the count.',
+    undo:'The original button is smaller and delivery goes back to Thursday. Which part actually needs a fix?',
+    repair:'Try the repaired button once. Check the count and the delivery day.',
+    success:'Repair verified. One tap placed one order. The larger button and Friday delivery both stayed.',
+    takeaway:'When a later change matters, check it again after a repair.'
   },
   {
-    title:'Sign-up', item:'Tote giveaway', detail:'Weekly shop newsletter', price:'Free',
-    goal:'Make the newsletter invitation clearer.',
-    preserve:'Keep the weekly schedule and send one welcome note per sign-up.',
-    verify:'Try a sign-up. Check the invitation, schedule and number of welcome notes.',
-    button:['Join','Join the newsletter'], note:['Monthly emails','Weekly emails'],
-    noun:'note', changed:'the clearer invitation',lost:'the weekly schedule',
-    problem:'The sign-up already sends a welcome note. The added callback sends another.',
-    repair:'Remove the extra callback and keep the new wording.',
-    code:'registerReader()   // sends a welcome note\nsendWelcome()      // remove this extra call',
-    duplicate:true
+    title:'Sign-up', item:'Tote giveaway', detail:'Shop newsletter', price:'Free',
+    goal:'Try a shorter invitation for the newsletter.',
+    preserve:'One sign-up must send one welcome note. If the trial fails, go back to the original form.',
+    verify:'Try the short invitation and the original. Count welcome notes for each sign-up.',
+    button:['Join the newsletter','Join'], note:['Weekly emails','Weekly emails'],
+    noun:'note', counts:[1,0], decision:'undo', target:'before',
+    question:'Which observation supports your decision?',
+    reasons:['The weekly schedule changed.', 'The original sent two notes.', 'Only the original sent a welcome note.'],
+    answer:2,
+    problem:'The new form registers the reader but skips the welcome note. The owner asked to revert a failed trial. No later change depends on the shorter label.',
+    code:'// Original form\nregisterReader()\nsendWelcome()',
+    keep:'The new sign-up sent no welcome note. Check the requirement again.',
+    repair:'The owner asked to end the trial if it failed. Which version can you return to without another edit?',
+    undo:'Try the original invitation once. Does the welcome note arrive?',
+    success:'Original verified. It sent one welcome note. The short invitation sent none.',
+    takeaway:'When a trial fails, check the fallback before returning to it.'
   },
   {
-    title:'Delivery', item:'Market tote', detail:'Local delivery', price:'$24.00',
+    title:'Delivery', item:'Market tote', detail:'Shipping costs $4', price:'$24.00',
     goal:'Show the shipping cost on the order button.',
     preserve:'Keep Saturday delivery and create one order per tap.',
-    verify:'Check the shipping cost, delivery day and order count after one tap.',
-    button:['Place order','Place order · $4 shipping'],note:['Arrives Friday','Arrives Saturday'],
-    noun:'order', changed:'the shipping cost',lost:'Saturday delivery',
-    problem:'Only the button text changed. The form still places one order.',
-    repair:'Keep the edit as it is.',
+    verify:'Compare the button with the shipping cost. Check the delivery day and order count.',
+    button:['Place order','Place order · $4 shipping'], note:['Arrives Friday','Arrives Saturday'],
+    noun:'order', counts:[1,1], decision:'keep', target:'after',
+    question:'What did the edited checkout prove?',
+    reasons:['The button shows $4, delivery is Saturday and one tap placed one order.', 'Both versions show $4 on the button.', 'A real payment went through.'],
+    answer:0,
+    problem:'The label changed and the form still places one order. The displayed fee matches the sample. A simulation cannot verify a real payment.',
     code:'button.textContent = "Place order · $4 shipping"\nform.onsubmit = placeOrder',
-    duplicate:false
+    keep:'Review the price, day and order count.',
+    undo:'The original loses the shipping cost on the button and shows Friday delivery.',
+    repair:'What failed? Compare the price on the button, the delivery day and the number of orders.',
+    success:'Edit verified. The button shows $4 shipping, delivery is Saturday and one tap placed one order.',
+    takeaway:'Keep a working change when the evidence matches the request.'
   }
 ]
 export function observe(c,mode) {
-  const original = mode==='before'
-  const events = [c.noun]
-  if (mode==='after' && c.duplicate) events.push(c.noun)
-  return {label:c.button[+!original], note:c.note[+!original], events}
+  const i=['before','after','fixed'].indexOf(mode)
+  if(c.counts[i]===undefined)throw Error('Unavailable sample')
+  return {label:c.button[+!!i],note:c.note[+!!i],events:Array(c.counts[i]).fill(c.noun)}
 }
 export function judge(c,choice) {
-  if (choice==='undo') return {mode:'before',done:false,text:'Restoring the original would also undo '+c.changed+' and '+c.lost+'. Try a smaller change.'}
-  if (choice==='keep' && c.duplicate) return {mode:'after',done:false,text:'One tap produced two '+c.noun+'s. Keeping this edit would leave that problem in place.'}
-  if (choice==='repair' && !c.duplicate) return {mode:'after',done:false,text:'One tap produced one order. Compare the button and delivery day with the request. What still needs fixing?'}
-  if (choice==='repair') return {mode:'fixed',done:false,text:c.repair+' Try the prepared repair once to check the result.'}
-  return {mode:'after',done:true,text:'Keep it. One tap placed one order. The button shows $4 shipping and Saturday delivery is intact.'}
+  const correct=choice===c.decision
+  return {correct,mode:correct?c.target:choice==='undo'?'before':'after',text:c[choice]}
+}
+export function verified(c,s) {
+  return s.choice===c.decision && s.reason===c.answer &&
+    s.attempts.after===c.counts[1] && s.attempts[c.target]===1
 }
 export function report(fields) {
   const {goal,preserve,verify,proof,state}=fields
