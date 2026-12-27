@@ -4,7 +4,7 @@
 
 A shop owner asked for a larger button and then corrected the delivery day. Tap the new button once. Compare the number of orders with the original. Which changes would you keep?
 
-Use **Show me why** after your first decision. Try the newsletter without a hint, then decide whether the delivery example needs a repair. These three cases use fixed, fictional outcomes. The sample code illustrates a possible cause. No checkout, signup, AI session or project access is involved. For a real three-way comparison on fictional files, use the [file recovery drill](https://autominhlinh.github.io/ai-change-guard/).
+Choose an action, test the proposed version and explain which observation supports your choice. Open **Show me why** to see one possible cause. Try the newsletter and the delivery example. Each needs a different decision. Switching tabs keeps your attempts until reload. **Retry case** clears the selected case. These three cases use fixed, fictional outcomes. The sample code illustrates a possible cause. No checkout, signup, AI session or project access is involved. For a real three-way comparison on fictional files, use the [file recovery drill](https://autominhlinh.github.io/ai-change-guard/).
 
 ## Continue in a new chat
 

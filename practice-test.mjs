@@ -10,21 +10,38 @@ import {setTimeout as pause} from 'node:timers/promises'
 import {Client} from '@modelcontextprotocol/sdk/client/index.js'
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js'
 import {setup} from './agent.mjs'
-import {cases,observe,judge,report,renderCard} from './docs/learn/model.mjs'
+import {cases,observe,judge,verified,report,renderCard} from './docs/learn/model.mjs'
 
-test('a wrong turn, a repair, a transfer case and a correct edit',()=>{
-  assert.deepEqual(cases.map(c=>observe(c,'after').events.length),[2,2,1])
-  for (const [i,c] of cases.entries()) {
+test('each decision needs the right observation and explanation',()=>{
+  const decisions=['repair','undo','keep']
+  const modes=['fixed','before','after']
+  const editedCounts=[2,0,1]
+  for(const [i,c] of cases.entries()){
+    assert.equal(observe(c,'after').events.length,editedCounts[i])
     assert.equal(observe(c,'before').events.length,1)
-    assert.notEqual(observe(c,'before').note,observe(c,'after').note)
-    assert.equal(judge(c,'undo').done,false)
-    assert.equal(judge(c,'keep').done,i===2)
-    const mode=judge(c,'repair').mode
-    assert.equal(mode,i===2?'after':'fixed')
-    assert.equal(observe(c,mode).events.length,1)
-    assert.equal(observe(c,mode).note,observe(c,'after').note)
-    assert.equal(observe(c,mode).label,observe(c,'after').label)
+    for(const action of decisions){
+      const choice=judge(c,action)
+      assert.equal(choice.correct,action===decisions[i])
+      if(choice.correct)assert.equal(choice.mode,modes[i])
+      for(let n=0;n<3;n++){
+        const s={choice:action,reason:n,attempts:{}}
+        assert.equal(verified(c,s),false)
+        s.attempts.after=editedCounts[i]
+        if(i!==2)assert.equal(verified(c,s),false)
+        s.attempts[modes[i]]=1
+        assert.equal(verified(c,s),action===decisions[i] && n===[1,2,0][i])
+      }
+    }
   }
+})
+test('the repair preserves Friday, the fallback keeps weekly emails, and the valid shipping edit stays',()=>{
+  assert.equal(observe(cases[0],'fixed').note,'Arrives Friday')
+  assert.equal(observe(cases[0],'fixed').events.length,1)
+  assert.equal(observe(cases[1],'before').note,'Weekly emails')
+  assert.equal(observe(cases[1],'after').events.length,0)
+  assert.equal(observe(cases[2],'after').note,'Arrives Saturday')
+  assert.match(observe(cases[2],'after').label,/\$4/)
+  assert.throws(()=>observe(cases[1],'fixed'))
 })
 test('no evidence means no pass and task text omits private observations',()=>{
   const f={goal:'t',preserve:'p',verify:'v',state:'passed',proof:''}

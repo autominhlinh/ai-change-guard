@@ -90,3 +90,29 @@ h2{font-size:21px}
 .actions,.tabs,.switch{gap:3px}
 #log{margin:14px 0}
 }
+
+#answers{display:grid;gap:8px}
+#answers button{font-weight:500;text-align:left}
+#answers button:hover{background:white}
+#context,#summary{margin:18px 0;padding:16px 20px;border-left:4px solid var(--pine);background:var(--mint)}
+#step{color:var(--pine);font-size:15px;font-weight:600;margin:4px 0}
+#count{text-align:right}
+#result,#buy,#answers button,#return,#keep,#next{scroll-margin-block:100px}
+#log.checked{background:#e1ebe6}
+#summary li{margin:5px 0}
+#reset{white-space:nowrap}
+#context{overflow-wrap:anywhere}
+@media(max-width:570px){
+  .shop{padding:14px 16px}
+  .art{width:32%}
+  .total{padding:9px 0 4px}
+  #step{font-size:14px}
+  #brief{margin-bottom:12px}
+  .shop .switch{margin:3px auto}
+  .notes{padding-top:0}
+  .desk{gap:16px}
+  #hint{font-size:15px}
+  #log{margin:10px 0;padding:12px}
+  .actions button{flex:1}
+  #checkTitle{font-size:19px}
+}

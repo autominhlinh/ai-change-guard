@@ -29,29 +29,39 @@
 <div class="art"><img src="tote.svg" width="232" height="200" alt="Canvas tote with a daisy print"></div>
 <div class="product"><h2 id="item">Market tote</h2><p id="detail"></p><strong id="price">$24.00</strong></div>
 </div>
-<div class="total"><span id="delivery"></span><b id="count"></b></div>
+<div class="total"><span id="delivery"></span><b id="count" role="status"></b></div>
+<p id="step" role="status"></p>
 <div class="buy"><button id="buy"></button></div>
 <div class="switch"><button id="before">Original</button><button id="after">AI edit</button><button id="fixed" hidden>Repair</button></div>
 <p class="small" id="scope">Practice only. No payment or sign-up takes place.</p>
 </section>
 <section class="notes" aria-labelledby="checkTitle">
-<div class="row"><h2 id="checkTitle">Test the edit</h2><button class="link" id="reset">↺ Start over</button></div>
+<div class="row"><h2 id="checkTitle">Test the edit</h2><button class="link" id="reset">↺ Retry case</button></div>
 <p id="hint"></p>
 <div id="log" role="status" aria-atomic="true"></div>
 <fieldset id="choices">
 <legend>What would you do?</legend>
-<div class="actions"><button id="keep">Keep it</button><button id="undo">Undo all</button><button id="repair">Fix one thing</button></div>
+<div class="actions"><button id="keep">Keep it</button><button id="undo">Undo the edit</button><button id="repair">Fix one thing</button></div>
+</fieldset>
+<fieldset id="reasons" hidden>
+<legend id="question"></legend>
+<div id="answers"></div>
 </fieldset>
 <div role="status" id="result"></div>
+<button id="return" hidden></button>
 <button id="next" class="primary" hidden></button>
 <details id="why" hidden><summary>Show me why</summary><p id="explain"></p><pre id="code"></pre></details>
 </section>
 </div>
+<section id="summary" hidden><h2>Three checks to take to your next project</h2>
+<ol><li>Test one action and count its effects.</li><li>Before reverting, check which later changes you would lose.</li><li>Keep an edit when it meets the request and the checks agree.</li></ol>
+<a href="../">Try recovering a file in the next exercise</a></section>
 <div class="below"><span id="progress"></span><a href="#tools">Write a handoff</a></div>
 </section>
 <section id="tools" hidden>
 <h1 tabindex="-1" id="toolsTitle">Builder <em>tools</em></h1>
 <p>Plan the next edit or resume in a fresh chat. Keep private details out of the text you share.</p>
+<p id="context" role="status"></p>
 <div class="desk">
 <div class="shop form">
 <button class="link" id="blank">Start a blank task</button>
@@ -79,7 +89,7 @@
 <footer><a href="../">Practice file recovery</a><a href="https://github.com/autominhlinh/ai-change-guard">Source on GitHub ↗</a></footer>
 <dialog id="help"><h2>How to play</h2>
 <p>Try an edit in a fictional store. One tap should create one entry. Compare the original version if you’re unsure.</p>
-<p>Choose what to keep. You can retry any choice and inspect the example code. The examples simulate an agent’s work. A repair here is a prepared example.</p>
+<p>Choose what to keep. Test your decision and choose the observation that supports it. Retry a case to start over. Switch cases to compare your results. The examples simulate an agent’s work. A repair here is a prepared example.</p>
 <p>The builder turns your own notes into a task or handoff. It can’t verify a real project. Use the file recovery drill for a separate example of the Guard engine.</p>
 <button class="primary" id="close">Got it</button></dialog>
 </body></html>
