@@ -4,6 +4,8 @@ The last message says “almost done.” The editor shows changes. Did the last 
 
 **Already interrupted?** Use the existing private store. Run `node daily.mjs $store inbox` from the trusted desktop folder. Match the task to the operator's selection. Never start a new checkpoint to make an old change look clean.
 
+For Codex, Claude Code or Cursor project instructions, see [Agent Continuity Kit](KIT.md).
+
 ## Try a two-session handoff
 
 Use Node 22+ and PowerShell. Run one block at a time. This example creates a disposable shop. Keep the store location private. A real store contains plaintext snapshots and local notes. Use a persistent, unsynced folder outside the project for real work.

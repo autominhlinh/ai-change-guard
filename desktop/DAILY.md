@@ -6,6 +6,8 @@ Select the button **and** the discount file. Give the agent permission to edit o
 
 Lost the chat or switching agents? [Resume the original task](RELAY.md) using the same private store. After claiming a job, use the new writer ID on each journal command and use mark instead of pause.
 
+For one-command project setup and a local task board, see [Agent Continuity Kit](KIT.md).
+
 ## Try it without a project
 
 From a trusted checkout of this repository with Node.js 22 or later, run these commands.
