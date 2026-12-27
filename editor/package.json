@@ -1,7 +1,7 @@
 {
   "name": "ai-change-guard",
   "displayName": "AI Change Guard",
-  "version": "0.7.0-dev.1",
+  "version": "0.7.0",
   "publisher": "autominhlinh",
   "description": "Coordinate agent edits, browse saved checkpoints and preview selective recovery without overwriting source files.",
   "license": "MIT",

@@ -2,18 +2,18 @@
   "manifest_version": "0.3",
   "name": "ai-change-guard-recovery",
   "display_name": "AI Change Guard Recovery",
-  "version": "0.7.0-dev.1",
+  "version": "0.7.0",
   "description": "Reserve selected files across agents, capture local edits and check recovery conflicts.",
   "author": {
     "name": "Web Growth Guard contributors",
-    "url": "https://github.com/autominhlinh/web-growth-guard-examples"
+    "url": "https://github.com/autominhlinh/ai-change-guard"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/autominhlinh/ai-change-guard.git"
   },
   "homepage": "https://github.com/autominhlinh/ai-change-guard",
-  "documentation": "https://github.com/autominhlinh/ai-change-guard/blob/main/AGENTS-GUIDE.md",
+  "documentation": "https://github.com/autominhlinh/ai-change-guard/blob/v0.7.0/recovery/CLIENTS.md",
   "support": "https://github.com/autominhlinh/ai-change-guard/issues",
   "license": "MIT",
   "server": {
