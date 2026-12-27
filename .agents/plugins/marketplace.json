@@ -1,0 +1,20 @@
+{
+  "name": "guard-lab",
+  "interface": {
+    "displayName": "AI Change Guard"
+  },
+  "plugins": [
+    {
+      "name": "guard-practice",
+      "source": {
+        "source": "local",
+        "path": "./plugins/guard-practice"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

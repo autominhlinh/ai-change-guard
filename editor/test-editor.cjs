@@ -50,6 +50,11 @@ test('editor session, trust, dirty files, diagnostics, stale state and detachmen
   await commands.review();assert.match(warnings.pop(),/Save/);
   vscode.workspace.textDocuments=[];
   await commands.end();await commands.review();assert.match(warnings.pop(),/Start/);
+  vscode.window.showQuickPick=async rows=>[rows[1]];
+  assert.equal(await commands.practice(),'RETRY');
+  vscode.window.showQuickPick=async rows=>[rows[0]];
+  assert.equal(await commands.practice(),'RECOVERED');
+  assert.ok(diff[1].includes('/checkout')&&diff[1].includes('Pay now')&&diff[1].includes('0.08'));
   const other=path.join(root,'Other.tsx');
   fs.writeFileSync(file,'my draft\nseparator\nfooter'); fs.writeFileSync(other,'second file');
   vscode.window.showOpenDialog=async()=>[uri(file),uri(other)];

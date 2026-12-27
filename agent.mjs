@@ -3,6 +3,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { directory, disjoint, safeList, inspectSelection, recover } from './recovery/recover.mjs'
+import {board,saveBoard} from './recovery/board.mjs'
+import {choose} from './recovery/timeline.mjs'
+import {runParts} from './recovery/parts.mjs'
 import { automatic } from './recovery/auto.mjs'
 import { protect, profile } from './recovery/protect.mjs'
 import { timeline } from './recovery/timeline.mjs'
@@ -34,6 +37,30 @@ if (typeof WGG_SERVER==='undefined' && process.argv[1] && pathToFileURL(process.
     if (mode === 'init' && args.length >= 2) {
       setup(config,args[0],args.slice(1))
       console.log('Profile saved. Keep the private directory outside version control. Checkpoints contain plaintext.')
+    } else if(mode==='protect' && args[2]==='--' && args.length>=4){
+      const [writer,number]=args
+      if(!/^[1-9]\d{0,3}$/.test(number))throw Error()
+      const {root,files,vault}=session(config)
+      const check=inspectSelection(root,files)
+      console.error(JSON.stringify({status:'PREFLIGHT',...check}))
+      const r=automatic(root,vault,files,args.slice(3),{writer,number:Number(number)})
+      if(r.status!=='SEALED'){
+        console.error(JSON.stringify({status:'INCOMPLETE'}))
+        process.exitCode=2
+      } else {
+        const plan=recover('plan',root,vault,r.sealed)
+        console.error(JSON.stringify({status:r.status,exit:r.exit,review:plan.status}))
+        process.exitCode=r.exit||(plan.status==='READY'?0:1)
+      }
+    } else if(mode==='board' && (!args.length||args.length===1&&args[0]==='--html')){
+      const {root,parent}=profile(path.resolve(config))
+      console.log(JSON.stringify(args.length?saveBoard(root,parent):board(root,parent),null,2))
+    } else if((mode==='review'&&args.length===1)||(mode==='export'&&args.length>=4)){
+      const {root,parent}=profile(path.resolve(config))
+      const row=choose(timeline(root,parent),args[0])
+      const report=runParts([mode==='review'?'list':'export',root,row.vault,row.sealed,...args.slice(1)])
+      console.log(JSON.stringify(report))
+      if(report.status==='CONFLICT')process.exitCode=1
     } else if (mode === 'check' && !args.length) {
       const {root,files}=session(config)
       console.log(JSON.stringify(inspectSelection(root,files)))

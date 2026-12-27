@@ -2,13 +2,21 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
+import { inspectSelection } from './recover.mjs'
 import { reserve, finish } from './coordinate.mjs'
 
 // The operator supplies the executable and arguments directly, never via MCP.
-export function automatic(root, vault, files, command) {
+export function automatic(root, vault, files, command, task) {
   if (!Array.isArray(files) || !files.length || !command.length ||
       !path.isAbsolute(command[0]) || !fs.statSync(command[0]).isFile()) throw Error()
+  if(task && (!['codex','claude','copilot','human','script'].includes(task.writer) ||
+      !Number.isSafeInteger(task.number)||task.number<1||task.number>9999))throw Error()
+  if(task){
+    const info=inspectSelection(root,files)
+    if(info.whole||info.nearLimit)throw Error()
+  }
   const {before} = reserve(root,vault,files)
+  if(task)fs.writeFileSync(path.join(vault,'task.json'),JSON.stringify({...task,before}),{flag:'wx',mode:0o600})
   const child = spawnSync(command[0],command.slice(1),{
     cwd:root, shell:false, stdio:'inherit', timeout:30*60*1000, windowsHide:true
   })
