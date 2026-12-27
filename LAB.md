@@ -8,7 +8,7 @@ A script changed the checkout route and button label. Someone corrected the tax 
 node lab/drill.mjs
 ```
 
-Look for `/checkout`, `Pay now` and `0.08`. The exercise checks both inputs, exports only the route reversal and removes its own temporary directory. It needs no account, dependencies or model. The new commands below are on main. The published 0.8.0 packages predate this lab.
+Look for `/checkout`, `Pay now` and `0.08`. The exercise checks both inputs, exports only the route reversal and removes its own temporary directory. It needs no account, dependencies or model. The [0.9.0 portable ZIP](https://github.com/autominhlinh/ai-change-guard/releases/tag/v0.9.0) includes the exercise, task board, tests and optional practice plugin. Verify SHA256SUMS before extracting.
 
 ## Protect a foreground task
 
@@ -43,7 +43,7 @@ Here `1.1` means the first part of the first selected file **in this specific pr
 
 ## Try it in VS Code
 
-For the development build, use a reviewed source checkout, run `npm ci --ignore-scripts` and `npm run build`, then launch an Extension Development Host with `code --extensionDevelopmentPath=/absolute/path/to/ai-change-guard/editor /path/to/disposable-folder`. Open a trusted local folder and save any dirty buffers. Run **AI Change Guard: Practice Recovery on a Sample Checkout** and pick just the route. The read-only comparison uses fictional files. Use **Review External Agent Sessions** for trusted CLI sessions.
+Install AI Change Guard 0.9.0 from the [Marketplace](https://marketplace.visualstudio.com/items?itemName=autominhlinh.ai-change-guard) or the release VSIX. Alternatively, for the development build, use a reviewed source checkout, run `npm ci --ignore-scripts` and `npm run build`, then launch an Extension Development Host with `code --extensionDevelopmentPath=/absolute/path/to/ai-change-guard/editor /path/to/disposable-folder`. Open a trusted local folder and save any dirty buffers. Run **AI Change Guard: Practice Recovery on a Sample Checkout** and pick just the route. The read-only comparison uses fictional files. Use **Review External Agent Sessions** for trusted CLI sessions.
 
 ## Optional Codex practice plugin
 

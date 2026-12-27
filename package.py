@@ -5,8 +5,11 @@ from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
-ZIP = DIST / "ai-change-guard-0.8.0.zip"
+ZIP = DIST / "ai-change-guard-0.9.0.zip"
 FILES = [
+    ".agents/plugins/marketplace.json", "plugins/guard-practice/.codex-plugin/plugin.json",
+    "plugins/guard-practice/skills/practice-recovery/SKILL.md",
+    "lab/benchmark.test.mjs", "lab/task.test.mjs",
     "agent.mjs", "recovery/board.mjs", "LAB.md", "docs/sample.mjs", "lab/drill.mjs", "lab/README.md", "lab/benchmark.mjs", "lab/suite.mjs", "lab/adapter.mjs", "AGENTS-GUIDE.md", "PILOT.md", "BENCHMARK.md", "CONTRIBUTING.md", "REFERENCE.md",
     "recovery/protect.mjs", "recovery/coordinate.mjs", "recovery/timeline.mjs", "recovery/race.mjs",
     "recovery/parts.mjs", "recovery/history.mjs", "recovery/CLIENTS.md",
@@ -39,8 +42,8 @@ def bundle(file, entries):
 skill = {name: source for name, source in sources.items() if name.startswith("ai-change-guard/")}
 for name in ["LICENSE", "NOTICE.txt"]:
     skill["ai-change-guard/" + name] = sources[name]
-checks = bundle(ZIP, sources) + bundle(DIST / "ai-change-guard-skill-0.8.0.zip", skill)
-checks += bundle(DIST / "ai-change-guard-recovery-0.8.0.mcpb", {
+checks = bundle(ZIP, sources) + bundle(DIST / "ai-change-guard-skill-0.9.0.zip", skill)
+checks += bundle(DIST / "ai-change-guard-recovery-0.9.0.mcpb", {
     "server.cjs": DIST / "server.cjs", "manifest.json": ROOT / "recovery/manifest.json",
     "LICENSE": ROOT / "LICENSE", "NOTICE.txt": DIST / "NOTICE.txt",
     "CLIENTS.md": ROOT / "recovery/CLIENTS.md",
