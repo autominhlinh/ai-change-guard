@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<title>Agent workshop · Keep or Undo?</title>
+<link rel="stylesheet" href="practice.css">
+<link rel="stylesheet" href="workshop.css">
+<script type="module" src="workshop.js"></script>
+</head>
+<body>
+<header><nav aria-label="Main">
+<a class="brand" href="./">↶ Keep or Undo?</a>
+<a href="./">Guided cases</a>
+<a href="./#tools">Builder tools</a>
+<button id="stats">My progress</button>
+</nav></header>
+<main>
+<noscript>Turn on JavaScript to run the local simulation.</noscript>
+<div class="top">
+<h1 id="heading" tabindex="-1">Agent <em>workshop</em></h1>
+<div class="picker"><label for="topic">Project</label><select id="topic" aria-label="Project"></select>
+<button id="another">New case</button></div>
+</div>
+<p class="lede">Your agent says the work is ready. What would you check before agreeing?</p>
+<div class="desk">
+<section class="shop" aria-labelledby="project">
+<div class="row"><h2 id="project"></h2><span class="flag">Simulation</span></div>
+<p id="task"></p>
+<div class="rule"><strong>Owner’s instructions</strong><p id="policy"></p></div>
+<div class="chat"><span aria-hidden="true">✳</span><div><strong>Sample agent</strong><p id="claim"></p></div></div>
+<div id="records" aria-live="polite"></div>
+<div class="actions" id="checks">
+<button id="inspect">Inspect changes</button>
+<button id="test">Run test</button>
+<button id="ask">Ask for evidence</button>
+</div>
+<p class="small">Scripted replies and fictional projects. No files, models or live systems are accessed.</p>
+</section>
+<section class="notes" aria-labelledby="review">
+<h2 id="review" tabindex="-1">Your decision</h2>
+<p id="status" role="status"></p>
+<form id="decision">
+<fieldset><legend>What should the agent do?</legend>
+<div class="options" id="options"></div></fieldset>
+<fieldset><legend>Which result decides it?</legend>
+<p class="small">Cite the scope for unrelated changes, the agent’s evidence for an old revision, or the test for a present or missing result.</p>
+<div id="citations"></div></fieldset>
+<button class="primary" id="submit">Check my decision</button>
+</form>
+<section id="feedback" hidden aria-labelledby="verdict">
+<h3 id="verdict" tabindex="-1"></h3>
+<p id="why"></p>
+<h4>What’s at stake</h4><p id="risk"></p>
+<h4>What to tell the agent</h4><p id="prompt"></p>
+<details id="agentCard"><summary>See this decision as JSON</summary>
+<p class="small">Copy this fictional response to test the offline scorer. It contains no notes or account details.</p>
+<pre id="response" tabindex="0"></pre></details>
+<div class="actions"><button class="primary" id="continue">Next case</button><button id="retry">Try again</button></div>
+</section>
+</section>
+</div>
+<details><summary>How these cases work</summary>
+<p>Start with a prediction. Inspect the scope, run a sample check and ask which revision it covers. You can change your mind before submitting. A case counts as solved when your action and supporting observation agree with the request. Retries never replace a first attempt.</p>
+<p id="coverage"></p>
+<p><a href="https://github.com/autominhlinh/ai-change-guard/blob/main/WORKSHOP.md">Run the same exercises with a coding agent</a></p></details>
+</main>
+<dialog id="progress" aria-labelledby="progressTitle">
+<div class="row"><h2 id="progressTitle">My progress</h2><button id="close">Close</button></div>
+<p id="totals"></p><div id="meters"></div>
+<p class="small">Bars show cases solved out of those tried. First attempts stay separate. These are practice results, not a skill rating.</p>
+<label class="review"><input id="remember" type="checkbox"> Remember on this device</label>
+<p id="storage" role="status"></p>
+<div class="actions"><button id="export">Download JSON</button><button id="erase">Clear progress</button></div>
+</dialog>
+<footer><a href="./">Try the three guided cases</a><a href="https://github.com/autominhlinh/ai-change-guard">GitHub ↗</a></footer>
+</body></html>

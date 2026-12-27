@@ -2,7 +2,7 @@
 
 **Undo an agent's unwanted edit without losing your unfinished work.** Capture selected files before editing, seal the result, then preview a separate recovery copy. Your working files stay in place during review.
 
-[Play Keep or Undo?](https://autominhlinh.github.io/ai-change-guard/learn/) · [Write a handoff](https://autominhlinh.github.io/ai-change-guard/learn/#tools) · [Connect a local profile from source](PRACTICE.md)
+[Play Keep or Undo?](https://autominhlinh.github.io/ai-change-guard/learn/) · [Try the Agent workshop](https://autominhlinh.github.io/ai-change-guard/learn/workshop.html) · [Evaluate an agent](WORKSHOP.md) · [Write a handoff](https://autominhlinh.github.io/ai-change-guard/learn/#tools) · [Connect a local profile from source](PRACTICE.md)
 
 [Try the interactive recovery demo](https://autominhlinh.github.io/ai-change-guard/) · [Connect a coding agent](AGENTS-GUIDE.md) · [Report a technical result](https://github.com/autominhlinh/ai-change-guard/issues/new/choose)
 
