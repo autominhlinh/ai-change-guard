@@ -6,7 +6,7 @@ const os=require('node:os');
 const vm=require('node:vm');
 
 test('editor session, trust, dirty files, diagnostics, stale state and detachment',async t=>{
-  const folder=fs.mkdtempSync(path.join(os.tmpdir(),'guard-editor-'));
+  const folder=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'guard-editor-'));
   t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));
   const root=path.join(folder,'work'), policy=path.join(folder,'rules.json');
   fs.mkdirSync(root);
