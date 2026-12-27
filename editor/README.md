@@ -2,11 +2,13 @@
 
 Recover selected AI edits while preserving your draft and later independent work. Review the diff and export a separate copy. Your working files stay untouched during review.
 
-## Source preview
+## New in 0.9.0
 
-In an Extension Development Host, run **Practice Recovery on a Sample Checkout**. Pick only the route. Check that the proposed copy keeps the new label and the 8% tax rate. This command is not in the 0.8.0 store build.
+Open a disposable trusted folder, save any dirty buffers and run **AI Change Guard: Practice Recovery on a Sample Checkout**. Select **Undo the route** and leave the button label alone. Check that the proposed copy keeps “Pay now” and the 8% tax rate. The exercise uses fictional files in temporary storage and removes its practice export.
 
-## New in 0.8.0
+[Try the same checkout in your browser](https://autominhlinh.github.io/ai-change-guard/) · [Protect a foreground task](https://github.com/autominhlinh/ai-change-guard/blob/v0.9.0/LAB.md)
+
+## Review a real checkpoint
 
 Run **AI Change Guard: Open Recovery Dashboard**. Pick a checkpoint, then use Space to choose files and Enter to continue. Select the changes to compare. Review each diff before choosing **Export selected**. If a file conflicts, leave it out and review only the other files. A change to any file invalidates the preview.
 
@@ -20,7 +22,7 @@ Open **Explorer > AI Change Guard · Recovery Timeline** in one trusted local fo
 2. Seal the edit immediately after the agent saves. Expand a checkpoint and click a file.
 3. Select the parts to undo, review the read-only diff and export to a new folder. Overlapping changes block export.
 
-Use **Review External Agent Sessions** to open a trusted sessions folder created by the CLI or MCP. [Read the agent guide](https://github.com/autominhlinh/ai-change-guard/blob/v0.8.0/AGENTS-GUIDE.md).
+Use **Review External Agent Sessions** to open a trusted sessions folder created by the CLI or MCP. [Read the agent guide](https://github.com/autominhlinh/ai-change-guard/blob/v0.9.0/AGENTS-GUIDE.md).
 
 ## Browse earlier edits
 
@@ -40,7 +42,7 @@ Use **AI Change Guard: Show Checkpoint History** to check storage use and review
 4. Review the tabs. Choose **Export selected** to write a new, partial copy outside the project. Its manifest opens in the editor. Selecting a conflict stops the export and stale plans require another preview. No edits are applied to the source.
 5. **AI Change Guard: Detach Recovery Checkpoint** expires previews and disconnects the session. Private files remain in extension storage. Do not share the vault or sync the preview over your project.
 
-This file-level workflow supports up to 64 UTF-8 source and document files. Use the [command wrapper](https://github.com/autominhlinh/ai-change-guard/blob/v0.8.0/recovery/QUICKSTART.md) for automatic capture around a foreground command. No global hook is installed.
+This file-level workflow supports up to 64 UTF-8 source and document files. Use the [command wrapper](https://github.com/autominhlinh/ai-change-guard/blob/v0.9.0/recovery/QUICKSTART.md) for automatic capture around a foreground command. No global hook is installed.
 
 ## Check file scope
 
@@ -52,10 +54,10 @@ Start a review before an agent edits your files. Use one trusted local folder, a
 {"allow":["src/Card.tsx"],"checks":[],"maxChanges":1}
 ```
 
-2. Choose Git worktree for a trusted committed repository. Folder snapshot records current bytes without detecting earlier edits. For required checks, use the matching 0.4 CLI with the private session shown in Output. The extension never runs your tests.
+2. Choose Git worktree for a trusted committed repository. Folder snapshot records current bytes without detecting earlier edits. For required checks, use the matching 0.9.0 CLI with the private session shown in Output. The extension never runs your tests.
 3. Save your work. Click the shield in the status bar or run **AI Change Guard: Check Saved Changes**. Inspect the Problems panel for file-level findings and Output for removed files, missing evidence and the verdict. Line one marks the file, not a precise source location.
 4. Run **AI Change Guard: End Local Review** to detach. Existing session files stay in extension storage. Keep the output and session private.
 
 Only saved files count. External edits may leave the status bar stale. Recheck manually before handoff. No telemetry or cloud account. The extension hashes files locally and Git mode can invoke trusted Git filters. No writes to project code. No automatic undo or deployment.
 
-[Project documentation](https://github.com/autominhlinh/ai-change-guard/tree/v0.8.0)
+[Project documentation](https://github.com/autominhlinh/ai-change-guard/tree/v0.9.0)

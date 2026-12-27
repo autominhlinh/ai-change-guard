@@ -53,7 +53,7 @@ The tools accept no arguments. They do not launch commands, apply changes or exp
 
 ## Review in VS Code
 
-Install AI Change Guard 0.8.0 from the [release](https://github.com/autominhlinh/ai-change-guard/releases/tag/v0.8.0) using **Extensions > Install from VSIX** and open one trusted local project.
+Install AI Change Guard 0.9.0 from the [release](https://github.com/autominhlinh/ai-change-guard/releases/tag/v0.9.0) using **Extensions > Install from VSIX** and open one trusted local project.
 
 - For a manual session, open **Explorer → AI Change Guard · Recovery Timeline**. Use **Capture Recovery Checkpoint**, edit and save, then **Seal Agent Edit** before doing other work. Expand a date, select a file and choose the parts to undo. Review the read-only diff before exporting.
 - For CLI or MCP sessions, use **Review External Agent Sessions** and select the private `sessions` directory. Choose a ready entry, select parts, review and export. The exported manifest opens in VS Code. Review files under `selected` next to it. The extension uses its own storage for manual capture. Do not run both methods on the same task.
