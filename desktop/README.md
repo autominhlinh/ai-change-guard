@@ -2,6 +2,8 @@
 
 A coding agent made the order button wider. Why did a $20 checkout turn into a $30 one?
 
+Working across sessions? [Check the next edit against a saved scope](DAILY.md). This source workflow runs separately from the Beta 2 download.
+
 ## Try a safe recovery
 
 This source preview runs on Windows x64. Use Node.js 22+ on PATH and Python 3.12 with PySide6 6.11.2 in a virtual environment. From the desktop folder, run these commands in PowerShell.

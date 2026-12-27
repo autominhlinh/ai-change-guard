@@ -13,3 +13,7 @@ Ask for the approved task scope and the trusted checkpoint ID if they are missin
 
 
 For a new, scoped local task, follow PROJECT.md from the desktop source directory. Use only an operator-approved profile and private store. Save the run ID and pause step privately before switching sessions. On return, use the original pause step. Stop if the record is stale or canReuse is false. After the operator reviews and seals the exact revision, run check, retain its step and verify it before reporting. Report syntax checks and behavioral tests separately. Never interpret exit zero as release permission.
+
+## Daily tasks
+
+When the operator has chosen the daily workflow, follow [Guard in daily work](../../DAILY.md) instead of mixing checkpoint commands. Begin before editing, use the same private store and ID on resume, and stop on a stale result or hold. Never replace a missed pause with a new one. Inspect the actual diff before using a review receipt. Verify again after behavioral tests and record the operator outcome. Keep an uncertain alert unlabelled. A recovery copy requires a separate decision before any application. Use only aggregate counts for reporting.
