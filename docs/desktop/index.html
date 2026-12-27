@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AI Change Guard · Review an edit and pick up where you left off</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.55 system-ui,sans-serif;color:#153737;background:#f9f9f4}main,nav,footer{max-width:1180px;margin:auto;padding:0 5vw}nav,footer{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-block:26px;font-size:14px}nav strong{font-size:18px;letter-spacing:-.5px}nav span{font-family:monospace}a{color:#106854;text-underline-offset:4px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #cf641c;outline-offset:4px}.hero,.section{display:grid;grid-template-columns:1.1fr 1fr;gap:5vw;align-items:center;margin:66px 0}h1,h2{font-weight:700;letter-spacing:-.055em;line-height:1.05;margin:15px 0 24px}h1{font-size:clamp(42px,5.5vw,72px)}h2{font-size:clamp(32px,3.8vw,50px)}.tag,dt{letter-spacing:.1em;font-size:12px;font-weight:700;color:#107262;text-transform:uppercase}.primary{display:inline-block;padding:14px 22px;border-radius:8px;color:white;background:#116850;text-decoration:none;font-weight:650;margin:12px 0}.primary:hover{background:#113c37}small{display:block;color:#47655f;font-size:14px}video,img{display:block;width:100%;border:1px solid #c8d7d1;border-radius:10px;box-shadow:0 18px 36px #14373814}.bill{border-top:5px solid #153737;background:white;padding:30px;box-shadow:0 14px 40px #15373712;transform:rotate(1deg);font-family:Consolas,monospace}.bill p{display:flex;justify-content:space-between;gap:10px}.bill strong{color:#ac4419}.bill hr{border:0;border-bottom:1px dashed #82958f}.total{font-weight:bold;font-size:20px}.correct{color:#106854}.section{border-top:1px solid #c5d4cf;padding-top:58px}details{border-block:1px solid #cadbd6;padding:20px 0}summary{cursor:pointer;font-weight:700}code{overflow-wrap:anywhere;font-size:14px}footer{margin-top:40px}li{margin-bottom:10px}@media(max-width:800px){.hero,.section{grid-template-columns:1fr;margin:30px 0;gap:28px}.bill{transform:none;padding:20px}.section{padding-top:34px}nav,footer{flex-wrap:wrap;gap:6px}nav span{font-size:12px}body{font-size:16px}.total{font-size:17px}}
+</style>
+<nav><strong>AI Change Guard</strong><span>DESKTOP &nbsp; / &nbsp; BETA 2</span></nav>
+<main>
+<section class="hero"><div><div class="tag">For people building with coding agents</div><h1>Keep the wider button. Fix the bill.</h1>
+<p>You asked for a bigger checkout button. The agent also changed how discounts work. See the edit, recover one file in a copy and keep the rest.</p>
+<a class="primary" href="https://github.com/autominhlinh/ai-change-guard/tree/main/desktop">Get the desktop source</a>
+<small>Windows x64 desktop &middot; Python 3.12, PySide6 and Node.js 22+</small>
+<p><a href="#demo">Watch the 40-second demo</a></p></div>
+<div class="bill"><div class="tag">Mini Shop &nbsp; / &nbsp; Practice receipt</div><hr>
+<p>Order <b>$25.00</b></p><p>Discount <strong>+ $5.00</strong></p><hr>
+<p class="total">After the edit <strong>$30.00</strong></p><p class="total correct">Recovered copy <b>$20.00</b></p>
+<hr><p>page.html <b>Kept</b></p><p>rules.js <b>Restored</b></p>
+<small>Fictional checkout. No payment is processed.</small></div></section>
+<section class="section" id="demo"><video controls preload="metadata" playsinline poster="review.png" aria-label="Silent demonstration with English captions"><source src="walkthrough.mp4" type='video/mp4; codecs="avc1.640020"'><source src="walkthrough.webm" type="video/webm"></video>
+<div><div class="tag">Your first recovery</div><h2>Try it before you pick a folder.</h2><ol>
+<li>Follow the Windows source setup below and choose <b>Try Mini Shop</b>.</li>
+<li>Under rules.js, compare the working file with its proposed recovery. Check only that file and choose <b>Export selected recovery</b>.</li>
+<li>Open page.html in the corrected exercise. Check for $20. The original still shows $30.</li></ol>
+<a href="walkthrough.srt" download>Download English captions</a></div></section>
+<section class="section"><div><div class="tag">Side by side</div><h2>Spot the sign that flipped.</h2><p>Compare the original calculation with the proposed correction. Leave the design alone. Guard exports selected files to a separate folder.</p></div><img src="diff.png" alt="The working file adds the discount. The recovery copy subtracts it."></section>
+<section class="section"><div><div class="tag">Between sessions</div><h2>What moved since yesterday?</h2>
+<p>Choose <b>Pause task</b> to save a private note. When you resume, Guard checks your selected files again and flags anything that has changed. Check the old plan before you pass it on.</p>
+<p>Windows protects new desktop notes. Snapshots and titles stay in plain text. Start with a local copy. Keep secrets and personal information out of the selection.</p></div>
+<img src="projects.png" alt="Fictional local projects with history and resume controls"></section>
+<details open><summary>Run the Windows desktop from source</summary>
+<p>Download the <a href="https://github.com/autominhlinh/ai-change-guard/tree/main/desktop">desktop source</a>. In its directory, use Python 3.12 with PySide6 6.11.2 installed in a virtual environment and Node.js 22 or newer on PATH. Run <code>python desktop.py</code>. There is no Windows binary in this public preview.</p>
+<p><a href="https://github.com/autominhlinh/ai-change-guard/blob/main/desktop/PROJECT.md">Rehearse an agent handoff</a> or <a href="https://github.com/autominhlinh/ai-change-guard/blob/main/desktop/BENCHMARK.md">reproduce the checks</a>. Guard can only see selected files. Always test your working copy. No agent performance has been measured.</p></details>
+</main><footer><b>AI Change Guard</b><span>Open source beta · No telemetry</span></footer>
+</html>

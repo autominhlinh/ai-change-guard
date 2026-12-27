@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:04,000
+Start with Mini Shop. The button looks fine.
+
+2
+00:00:04,000 --> 00:00:08,000
+A $25 order with a $5 discount now costs $30.
+
+3
+00:00:08,000 --> 00:00:12,000
+The redesign also changed a file outside the task.
+
+4
+00:00:12,000 --> 00:00:16,000
+Preview the fix. Subtract the discount instead of adding it.
+
+5
+00:00:16,000 --> 00:00:20,000
+Restore only rules.js in a new copy.
+
+6
+00:00:20,000 --> 00:00:24,000
+The total is $20 again. The wider button stays.
+
+7
+00:00:24,000 --> 00:00:28,000
+Choose a project to continue a saved task.
+
+8
+00:00:28,000 --> 00:00:32,000
+Save a private note before switching sessions.
+
+9
+00:00:32,000 --> 00:00:36,000
+Resume checks the selected files against your note.
+
+10
+00:00:36,000 --> 00:00:40,000
+If a file changed, review it before following the old plan.
