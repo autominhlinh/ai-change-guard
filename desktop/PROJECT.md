@@ -2,6 +2,8 @@
 
 Use this workflow when a second session needs to check the first one's work. A pause can be verified by a new process. The operator controls the selection. Guard does not install a hook, edit the project configuration or run commands supplied in project files.
 
+For recurring work, [use a checkpoint with a task summary](DAILY.md). Pick one workflow per task.
+
 ## Rehearse with temporary files
 
 Run this in PowerShell from the desktop source directory with Node 22+. It creates two small files under a new temporary folder. Keep the profile and records private.
