@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<title>Keep or Undo? · AI Change Guard</title>
+<meta name="description" content="Try an AI edit on a sample shop. Test it, decide what to keep and write a handoff for your next session.">
+<link rel="stylesheet" href="practice.css">
+<script type="module" src="practice.js"></script>
+</head>
+<body>
+<header><nav aria-label="Main">
+<a class="brand" href="../"><svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32"><path d="M5 13V4m0 9h9M6 12a11 11 0 1 1 0 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>AI Change Guard</a>
+<a href="#practice" id="practiceNav">Practice</a><a href="#tools" id="toolsNav">Builder tools</a>
+<button id="about">How to play</button>
+</nav></header>
+<main>
+<noscript>Turn on JavaScript to try the sample checkout. No account is required.</noscript>
+<section id="practice">
+<div class="top"><h1 tabindex="-1" id="title">Keep or <em>Undo?</em></h1>
+<div class="tabs" role="group" aria-label="Practice cases">
+<button data-id="0">1. Checkout</button><button data-id="1">2. Sign-up</button><button data-id="2">3. Delivery</button></div></div>
+<p id="brief"></p>
+<div class="desk">
+<section class="shop" aria-label="Sample storefront">
+<div class="shopbar"><span class="logo">Sunday Goods</span><span class="flag">Simulation</span></div>
+<div class="sample">
+<div class="art"><img src="tote.svg" width="232" height="200" alt="Canvas tote with a daisy print"></div>
+<div class="product"><h2 id="item">Market tote</h2><p id="detail"></p><strong id="price">$24.00</strong></div>
+</div>
+<div class="total"><span id="delivery"></span><b id="count"></b></div>
+<div class="buy"><button id="buy"></button></div>
+<div class="switch"><button id="before">Original</button><button id="after">AI edit</button><button id="fixed" hidden>Repair</button></div>
+<p class="small" id="scope">Practice only. No payment or sign-up takes place.</p>
+</section>
+<section class="notes" aria-labelledby="checkTitle">
+<div class="row"><h2 id="checkTitle">Test the edit</h2><button class="link" id="reset">↺ Start over</button></div>
+<p id="hint"></p>
+<div id="log" role="status" aria-atomic="true"></div>
+<fieldset id="choices">
+<legend>What would you do?</legend>
+<div class="actions"><button id="keep">Keep it</button><button id="undo">Undo all</button><button id="repair">Fix one thing</button></div>
+</fieldset>
+<div role="status" id="result"></div>
+<button id="next" class="primary" hidden></button>
+<details id="why" hidden><summary>Show me why</summary><p id="explain"></p><pre id="code"></pre></details>
+</section>
+</div>
+<div class="below"><span id="progress"></span><a href="#tools">Write a handoff</a></div>
+</section>
+<section id="tools" hidden>
+<h1 tabindex="-1" id="toolsTitle">Builder <em>tools</em></h1>
+<p>Plan the next edit or resume in a fresh chat. Keep private details out of the text you share.</p>
+<div class="desk">
+<div class="shop form">
+<button class="link" id="blank">Start a blank task</button>
+<h2>Task builder</h2>
+<label>What should change?<textarea id="goal" maxlength="300" rows="2"></textarea></label>
+<label>What must stay the same?<textarea id="preserve" maxlength="300" rows="2"></textarea></label>
+<label>How will you check it?<textarea id="verify" maxlength="300" rows="2"></textarea></label>
+<label>What did you observe?<select id="state"><option value="unknown">I haven't checked</option><option value="failed">The check failed</option><option value="passed">The check passed</option></select></label>
+<label>Evidence or remaining question<textarea id="proof" maxlength="300" rows="2" placeholder="Leave out private logs, links and names."></textarea></label>
+<details id="oldNote" hidden><summary>Previous observation (excluded from export)</summary><pre id="previous"></pre></details>
+<button class="link" id="useCase">Use my current practice result</button>
+</div>
+<div class="notes">
+<h2>Is it really done?</h2><p id="verdict" role="status"></p>
+<div class="switch"><button id="task">Task</button><button id="handoff">Handoff</button><button id="json">JSON</button></div>
+<pre id="output" tabindex="0"></pre>
+<label class="review"><input id="approved" type="checkbox"> I reviewed this text for private details.</label>
+<div class="actions"><button id="copy">Copy text</button><button id="save">Download</button></div>
+<p id="notice" role="status"></p>
+<p class="small">Only this preview is exported. The builder does not save your notes. Reloading clears the form. Nothing runs in your project.</p>
+</div>
+</div>
+</section>
+</main>
+<footer><a href="../">Practice file recovery</a><a href="https://github.com/autominhlinh/ai-change-guard">Source on GitHub ↗</a></footer>
+<dialog id="help"><h2>How to play</h2>
+<p>Try an edit in a fictional store. One tap should create one entry. Compare the original version if you’re unsure.</p>
+<p>Choose what to keep. You can retry any choice and inspect the example code. The examples simulate an agent’s work. A repair here is a prepared example.</p>
+<p>The builder turns your own notes into a task or handoff. It can’t verify a real project. Use the file recovery drill for a separate example of the Guard engine.</p>
+<button class="primary" id="close">Got it</button></dialog>
+</body></html>

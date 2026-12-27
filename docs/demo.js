@@ -33,9 +33,9 @@ function render() {
     el('pay').textContent=money(text)+'  →  '+text.match(/route = "([^"]+)"/)[1]
     const solved=proposal===goal
     el('result').classList.toggle('win',solved)
-    el('result').textContent=solved?'Fixed. The route is back, the new label and 8% tax survived.':
+    el('result').textContent=solved?'Your preview is ready. Pay now points to /checkout and tax is still 8%.':
       !picks.length?'Select an edit to see the result.':
-      picks.length===2?'The route works. Can you keep the new label?':'That changed the button. The route still points to /pay.'
+      picks.length===2?'The link goes to /checkout, but the button says Pay. Clear Button label to keep Pay now.':'That changed the button. The route still points to /pay.'
     el('download').disabled=!solved
   }
   row.parts.forEach((part,i)=>{

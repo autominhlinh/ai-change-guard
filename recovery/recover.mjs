@@ -89,6 +89,14 @@ function capture(root, files) {
     return text
   })
 }
+export function beginReviewed(root,vault,files,revision) {
+  return operate({revision},'begin',root,vault,...files)
+}
+export function selectionRevision(root,files) {
+  safeList(files)
+  return digest(capture(directory(root),files))
+}
+
 export function inspectSelection(folder,files) {
   safeList(files)
   const texts=capture(directory(folder),files)
@@ -149,6 +157,7 @@ function operate(local, mode, folder, vault, token, ...args) {
     const files = [token,...args]
     safeList(files)
     const data = {version:1, origin, files, values:capture(root,files)}
+    if(local?.revision!==undefined)check(digest(data.values)===local.revision,'STALE_PLAN')
     mkdir(store)
     put(start,JSON.stringify(data))
     return {status:'STARTED', files:files.length, before:digest(data)}
