@@ -5,7 +5,7 @@ import { recover } from './recover.mjs'
 const descriptions = {
   checkpoint_begin:'Reserve the selection first. Stop on BUSY without editing. Capture the operator-selected text files once, before editing. Writes plaintext to the private vault. Never call after work has started.',
   checkpoint_seal:'Record the end of this agent edit once, after saving and before any other writer starts. Writes a private local receipt.',
-  recovery_plan:'Check the sealed selection against current files. Returns aggregate actions only. A conflict stops all recovery. Never applies edits.'
+  recovery_plan:'Check the sealed selection against current files. Returns aggregate actions only. PARTIAL blocks blanket recovery. Only the operator may select independent files for export. Never applies edits.'
 }
 export function recoveryTools(root, vault, files) {
   if (!path.isAbsolute(vault) || !files.length || files.length > 64) throw Error()

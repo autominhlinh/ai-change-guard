@@ -4,8 +4,8 @@ import { pathToFileURL } from 'node:url'
 export function runParts([mode,root,vault,sealed,proof,output,...ids]) {
   if (mode==='list' && !proof && !output && !ids.length) {
     const r=localPreview(root,vault,sealed)
-    if(r.status!=='READY') return r
-    return {status:r.status, plan:r.plan, parts:r.rows.flatMap(row=>
+    if(!r.rows) return r
+    return {status:r.status, plan:r.plan, blocked:r.blocked, parts:r.rows.flatMap(row=>
       row.parts.map(({line,removed,inserted,whole},i)=>({
         id:row.number+'.'+(i+1), action:row.action, line, removed, inserted, whole
       })))}

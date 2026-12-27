@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
-import { inverse, segments, compose } from './merge.mjs'
+import { inverse, segments, compose, maxLines, lineCount } from './merge.mjs'
 
 const fail = reason => { throw Object.assign(new Error(reason), {reason}) }
 const check = (condition, code) => { if (!condition) fail(code) }
@@ -89,6 +89,24 @@ function capture(root, files) {
     return text
   })
 }
+export function inspectSelection(folder,files) {
+  safeList(files)
+  const texts=capture(directory(folder),files)
+  const existing=texts.filter(t=>t!==null)
+  const counts=existing.map(lineCount)
+  const bytes=existing.reduce((n,t)=>n+Buffer.byteLength(t),0)
+  const missing=files.length-existing.length
+  const large=counts.filter(n=>n>1600 && n<=maxLines).length
+  const whole=counts.filter(n=>n>maxLines).length
+  const warnings=[]
+  if (missing) warnings.push('Missing files can only be tracked as creations.')
+  if (large) warnings.push('Large files allow up to 64 inserted or deleted lines per comparison.')
+  if (whole) warnings.push('Above 50,000 lines only whole-file recovery without later changes is available.')
+  const nearLimit=bytes>=4*1024*1024*0.9 || existing.some(t=>Buffer.byteLength(t)>=limit*0.9)
+  if (nearLimit)
+    warnings.push('Near the capture limit. Growth may prevent sealing.')
+  return {files:files.length,bytes,missing,large,whole,nearLimit,warnings}
+}
 const put = (file,text) => fs.writeFileSync(file,text,{flag:'wx',mode:0o600})
 const mkdir = dir => fs.mkdirSync(dir,{mode:0o700})
 function load(file, expected) {
@@ -151,11 +169,14 @@ function operate(local, mode, folder, vault, token, ...args) {
   const proposed = current.map((text,i) => inverse(values[i],seal.values[i],text))
   const actions = proposed.map(({action},i) => ({number:i+1, action}))
   const proof = digest([token,current,proposed])
-  if (actions.some(row => row.action === 'conflict')) {
-    return {status:'CONFLICT',actions}
+  const blocked=actions.filter(row=>row.action==='conflict').map(row=>row.number)
+  if (blocked.length) {
+    const actionable=actions.some(row=>!['keep','conflict'].includes(row.action))
+    if (!actionable || (mode==='export' && (!local || local.numbers.some(n=>blocked.includes(n)))))
+      return {status:'CONFLICT',actions}
   }
   if (mode === 'plan') {
-    const result = {status:'READY',actions,plan:proof}
+    const result = {status:blocked.length?'PARTIAL':'READY',actions,plan:proof,...(blocked.length?{blocked}:{})}
     if (local) result.rows = proposed.map((p,i) => ({...p, file:files[i], current:current[i], number:i+1, parts:segments(current[i],p)}))
     return result
   }
@@ -187,14 +208,14 @@ function operate(local, mode, folder, vault, token, ...args) {
   })
   check(digest(capture(root,files)) === digest(current),'STALE_PLAN')
   // Only a completed export has a manifest. Never write through to the source.
-  put(path.join(dest,'manifest.json'),JSON.stringify({version:1,plan:proof,entries:entries.filter(Boolean)},null,2))
+  put(path.join(dest,'manifest.json'),JSON.stringify({version:1,plan:proof,...(blocked.length?{blocked}:{}),entries:entries.filter(Boolean)},null,2))
   return {status:'EXPORTED',actions}
 }
 if (typeof WGG_SERVER === 'undefined' && process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   try {
     const report = recover(...process.argv.slice(2))
     console.log(JSON.stringify(report))
-    process.exitCode = report.status === 'CONFLICT' ? 1 : 0
+    process.exitCode = ['PARTIAL','CONFLICT'].includes(report.status) ? 1 : 0
   } catch (error) {
     console.error(JSON.stringify({status:'ERROR',reason:error.reason || 'INVALID_OR_UNAVAILABLE'}))
     process.exitCode = 2

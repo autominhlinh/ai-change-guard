@@ -50,15 +50,15 @@ node recovery/recover.mjs export /work/site /private/session-01 SEALED_DIGEST PL
 | recover | Recreate a file deleted during the agent window |
 | omit | Leave an agent-created file out of the preview. The original stays on disk |
 | merge | Reverse the agent edit while retaining independent later lines |
-| conflict | Stop the entire export and compare manually |
+| conflict | Block this file and blanket export. Review independent files via parts.mjs |
 
-Exit 0 indicates a completed step, 1 a conflict and 2 an input, integrity or I/O error. A checkpoint digest detects changed records only when kept independently. It does not authenticate a person. Commands print counts, digests and action numbers. Local shell history may contain selected paths.
+Exit 0 indicates a completed step, 1 a conflict or PARTIAL plan in recover.mjs and 2 an input, integrity or I/O error. A checkpoint digest detects changed records only when kept independently. It does not authenticate a person. Commands print counts, digests and action numbers. Local shell history may contain selected paths.
 
 ## Limits
 
 * Use trusted local directories with no concurrent writers. The tool cannot guard against hostile filesystem races or compromised hosts.
 * Up to 64 exact UTF-8 source or document files, 512 KiB each and 4 MiB per snapshot. Unsupported paths, links, hard links, binary input and ambiguous case aliases are rejected. No metadata, permission, rename or empty-directory restoration.
-* A three-way line merge uses the sealed state as the common base. Matching edits are deduplicated. Touching hunks, ambiguous alignment, conflicting presence and concurrent changes beyond 1,600 lines require manual review. Non-overlap does not guarantee semantic correctness.
+* A three-way line merge uses the sealed state as the common base. Matching edits are deduplicated. Touching hunks, ambiguous alignment, conflicting presence and concurrent changes beyond 50,000 lines or above the 64-line insertion/deletion budget for large comparisons require manual review. Non-overlap does not guarantee semantic correctness.
 * The independent [0.3.0 recovery check](../README.md) remains available for prior sessions. This source feature uses separate checkpoints.
 
 ## Evaluate an agent

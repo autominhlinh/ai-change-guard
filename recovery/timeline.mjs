@@ -32,7 +32,8 @@ export function timeline(folder,parent) {
         if(id!==undefined && (typeof id!=='string'||!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id)))throw Error()
         row.ended=new Date(sealedFile.mtimeMs).toISOString()
         row.status=preview.status
-        if(preview.status==='READY') {
+        if(preview.rows) {
+          if(preview.blocked)row.blocked=preview.blocked.length
           row.parts=preview.rows.reduce((sum,x)=>sum+x.parts.length,0)
           row.id=id??sealed
           row.sealed=sealed
@@ -47,7 +48,7 @@ export function timeline(folder,parent) {
 }
 export function choose(rows,id) {
   if(typeof id!=='string' || !id)throw Error()
-  const matches=rows.filter(x=>x.status==='READY' && x.id===id)
+  const matches=rows.filter(x=>['READY','PARTIAL'].includes(x.status) && x.id===id)
   if(matches.length!==1)throw Error()
   return matches[0]
 }

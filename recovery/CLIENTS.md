@@ -2,17 +2,17 @@
 
 Use an isolated project copy first. Only saved text is covered. Keep an independent backup. Checkpoints store full plaintext. Exclude personal records, credentials, private keys and shared or synchronized directories.
 
-Download the 0.7.0 portable ZIP or the Recovery MCPB from [GitHub](https://github.com/autominhlinh/ai-change-guard/releases/tag/v0.7.0). Verify SHA256SUMS, then unpack to a trusted directory outside the project. For a desktop client that imports MCPB, select the bundle and supply the private configuration file when prompted. For manual stdio setup, use Node.js 22+ and the unpacked server.cjs.
+Download the 0.8.0 portable ZIP or the Recovery MCPB from [GitHub](https://github.com/autominhlinh/ai-change-guard/releases/tag/v0.8.0). Verify SHA256SUMS, then unpack to a trusted directory outside the project. For a desktop client that imports MCPB, select the bundle and supply the private configuration file when prompted. For manual stdio setup, use Node.js 22+ and the unpacked server.cjs.
 
-## Reusable profiles in 0.7.0
+## Reusable profiles in 0.8.0
 
-For manual stdio clients, create a profile with the portable ZIP's `agent.mjs` and follow the [agent setup guide](https://github.com/autominhlinh/ai-change-guard/blob/v0.7.0/AGENTS-GUIDE.md). In the Codex or Claude Code examples below, replace `--checkpoint-config` with `--guard-profile` and use the absolute profile path. Each new server process chooses a fresh vault. Keep one server process for the entire task. The desktop MCPB prompt still expects a single-task config with a fresh `vault`, as shown below.
+For manual stdio clients, create a profile with the portable ZIP's `agent.mjs` and follow the [agent setup guide](https://github.com/autominhlinh/ai-change-guard/blob/v0.8.0/AGENTS-GUIDE.md). In the Codex or Claude Code examples below, replace `--checkpoint-config` with `--guard-profile` and use the absolute profile path. Each new server process chooses a fresh vault. Keep one server process for the entire task. The desktop MCPB prompt still expects a single-task config with a fresh `vault`, as shown below.
 
 ## Coordinate two clients
 
 Give each client a different private config and fresh vault. Put both vaults under the same trusted local parent, for example /private/sessions/a and /private/sessions/b. Both clients must use the same project root. Before editing, require STARTED. On BUSY, wait without writing. After the first writer seals, reread the current files before retrying the second capture. Keep writers paused if a tool call fails.
 
-The server never captures on discovery. For automatic protection around a trusted foreground program, use the [private profile and benchmark](https://github.com/autominhlinh/ai-change-guard/blob/v0.7.0/recovery/QUICKSTART.md). Choose one capture method per edit. Running the same checkpoint twice will cause contention. An interrupted client may leave reservations. Never force a release.
+The server never captures on discovery. For automatic protection around a trusted foreground program, use the [private profile and benchmark](https://github.com/autominhlinh/ai-change-guard/blob/v0.8.0/recovery/QUICKSTART.md). Choose one capture method per edit. Running the same checkpoint twice will cause contention. An interrupted client may leave reservations. Never force a release.
 
 ## Private configuration
 
@@ -60,7 +60,7 @@ For a stdio client, use command `node` with the three separate arguments shown a
 
 1. Ask the agent to call `checkpoint_begin` once before editing. Expect STARTED. Stop if the selection is wrong or capture fails.
 2. Save the edit and pause writers. Call `checkpoint_seal` once before anyone else edits. Expect SEALED.
-3. After later changes call `recovery_plan`. Counts summarize candidate actions. A conflict stops the export.
+3. After later changes call `recovery_plan`. Counts summarize candidate actions. PARTIAL requires explicit operator selection outside MCP. CONFLICT stops recovery.
 
 The server does not accept paths from tool calls, return text, apply changes, or execute a command. The owner can read the sealed digest from the private vault's receipt.json. In the portable ZIP, run the following against that same session.
 
@@ -70,7 +70,7 @@ node recovery/parts.mjs export ROOT VAULT SEALED_DIGEST PLAN_DIGEST NEW_FOLDER 1
 node recovery/history.mjs PRIVATE_PARENT NEW_REPORT.html 30
 ```
 
-IDs mean file number and part number in the current plan. The first example selects part 1 of file 1 and part 3 of file 2. Review each proposed line range before exporting. Adjacent changed lines form one part. Whole-file additions, deletions, ambiguous alignments and large files may have only one safe unit. A changed source invalidates the plan. Any overlapping edits block the whole export. Keep the partial output separate from your project.
+IDs mean file number and part number in the current plan. The first example selects part 1 of file 1 and part 3 of file 2. Review each proposed line range before exporting. Adjacent changed lines form one part. Whole-file additions, deletions, ambiguous alignments and large files may have only one safe unit. A changed source invalidates the plan. Overlapping edits block that file and blanket export. Keep the partial output separate from your project.
 
 History reads direct child vault metadata. It lists last write time, byte count and review dates without names or contents. Store the HTML outside both the workspace and the vault parent. The age threshold is advisory. No automatic deletion occurs.
 

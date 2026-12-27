@@ -1,5 +1,5 @@
 import { registerTimeline } from './tree.mjs'
-import { directory, disjoint } from '../recovery/recover.mjs'
+import { directory, disjoint, inspectSelection } from '../recovery/recover.mjs'
 import {reserve,finish} from '../recovery/coordinate.mjs'
 import {timeline,choose} from '../recovery/timeline.mjs'
 import {history,dashboard} from '../recovery/history.mjs'
@@ -75,8 +75,9 @@ export function recoveryCommands(ctx,target) {
       }
       throw Error('WORKSPACE')
     })
+    const info=inspectSelection(root,names)
     const confirm=await vscode.window.showWarningMessage(
-      'Save '+names.length+' files as plaintext in local extension storage? Exclude secrets and keep a separate backup.',
+      'Save '+names.length+' files ('+info.bytes+' bytes) as plaintext in local extension storage? Exclude secrets and keep a separate backup. '+info.warnings.join(' '),
       {modal:true},'Capture files')
     if(confirm!=='Capture files')return
     clean(root)
@@ -104,13 +105,48 @@ export function recoveryCommands(ctx,target) {
     const rows=timeline(root,storage(root))
     const selected=await vscode.window.showQuickPick(rows.map((r,index)=>({
       label:r.started+' · '+r.status,
-      description:r.status==='READY'?r.parts+' parts available':'Manual review required',
+      description:r.id?r.parts+' parts available':'Manual review required',
       id:r.id,index
-    })),{title:'Recovery timeline · select a ready checkpoint'})
+    })),{title:'Recovery timeline · select READY or PARTIAL'})
     if(!selected)return
     const row=choose(rows,selected.id)
     clean(root)
     return compare({root,vault:row.vault,sealed:row.sealed},true)
+  }
+  // Native quick picks preserve theme contrast, keyboard and screen-reader support.
+  async function openDashboard() {
+    const root=target()
+    clean(root)
+    const rows=timeline(root,storage(root))
+    if(!rows.length)return vscode.window.showInformationMessage('Capture a checkpoint to start a recovery dashboard.')
+    const item=await vscode.window.showQuickPick(rows.map(r=>({
+      label:(r.id?'$(history) ':'$(lock) ')+r.status,
+      description:new Date(r.started).toLocaleString(),
+      detail:r.id ? r.parts+' changes available · '+(r.blocked||0)+' locked files' : 'Manual review required',
+      id:r.id
+    })),{title:'Recovery dashboard · 1/3 · Choose a checkpoint',matchOnDescription:true})
+    if(!item)return
+    if(!item.id)return vscode.window.showInformationMessage('This checkpoint cannot be exported. Inspect it manually.')
+    clean(root)
+    const {vault,sealed}=choose(rows,item.id)
+    const report=localPreview(root,vault,sealed)
+    if(!report.rows)throw Error('CONFLICT')
+    const available=report.rows.filter(r=>r.parts.length)
+    if(!available.length)return vscode.window.showInformationMessage('No recovery needed.')
+    const entries=report.rows.map(r=>({
+      label:(r.parts.length?'$(diff) ':r.action==='keep'?'$(check) ':'$(lock) ')+r.file,
+      description:r.action,
+      detail:r.parts.length?r.parts.length+' changes · select to review':r.action==='keep'?'Already preserved':'Conflict · manual review only',
+      number:r.number,enabledForReview:!!r.parts.length
+    }))
+    const selected=await vscode.window.showQuickPick(entries,{
+      canPickMany:true,title:'Recovery dashboard · 2/3 · Choose files',
+      placeHolder:available.length+' available · '+(report.blocked?.length||0)+' locked · Space selects, Enter continues'
+    })
+    if(!selected?.length)return
+    if(selected.some(r=>!r.enabledForReview))return vscode.window.showWarningMessage('Choose only files with available changes. No export created.')
+    clean(root)
+    return compare({root,vault,sealed},true,selected.map(r=>r.number),report.plan)
   }
   async function preview() {return compare(current(true),false)}
   async function compare(s,historical,only,plan) {
@@ -118,7 +154,13 @@ export function recoveryCommands(ctx,target) {
     const report=localPreview(s.root,s.vault,s.sealed)
     if(report.status==='CONFLICT')throw Error('CONFLICT')
     if(plan && plan!==report.plan)throw Error("STALE_PLAN")
-    const choices=report.rows.filter(r=>!only||r.number===only).flatMap(r=>r.parts.map((part,index)=>({
+    if(report.blocked) {
+      const answer=await vscode.window.showWarningMessage(
+        report.blocked.length+' conflicting files are locked. Only independent files can be exported.',
+        {modal:true},'Review independent files')
+      if(answer!=='Review independent files')return
+    }
+    const choices=report.rows.filter(r=>!only||(Array.isArray(only)?only.includes(r.number):r.number===only)).flatMap(r=>r.parts.map((part,index)=>({
       label:r.file, number:r.number, index:index+1,
       description:part.whole ? r.action+' · whole file' :
         'Line '+part.line+' · replace '+part.removed+' with '+part.inserted+' lines',
@@ -126,7 +168,7 @@ export function recoveryCommands(ctx,target) {
     })))
     if(!choices.length)return vscode.window.showInformationMessage('No recovery needed.')
     const selected=await vscode.window.showQuickPick(choices,{
-      canPickMany:true,title:'Select changes to compare and export as a separate review copy',
+      canPickMany:true,title:Array.isArray(only)?'Recovery dashboard · 3/3 · Choose changes for read-only diffs':'Select changes to compare and export as a separate review copy',
       placeHolder:'Omit leaves an agent-created file out of the copy'
     })
     if(!selected?.length)return
@@ -185,12 +227,12 @@ export function recoveryCommands(ctx,target) {
     const parent=directory(selection[0].fsPath)
     disjoint(root,parent)
     const rows=timeline(root,parent)
-    const item=await vscode.window.showQuickPick(rows.map(r=>({label:r.started+' · '+r.status,id:r.id})),{title:'Review an agent session · select a ready checkpoint'})
+    const item=await vscode.window.showQuickPick(rows.map(r=>({label:r.started+' · '+r.status,id:r.id})),{title:'Review an agent session · select READY or PARTIAL'})
     if(!item)return
     clean(root)
     const selected=choose(rows,item.id)
     return compare({root,vault:selected.vault,sealed:selected.sealed},true)
   }
   const refresh=fn=>async()=>{try{return await fn()}finally{tree.refreshTimeline()}}
-  return {checkpoint:refresh(checkpoint),seal:refresh(seal),preview,detach,checkpoints,browse,externalTimeline,...tree}
+  return {dashboard:openDashboard,checkpoint:refresh(checkpoint),seal:refresh(seal),preview,detach,checkpoints,browse,externalTimeline,...tree}
 }
