@@ -6,6 +6,10 @@ A shop owner asked for a larger button and then corrected the delivery day. Tap 
 
 Choose an action, test the proposed version and explain which observation supports your choice. Open **Show me why** to see one possible cause. Try the newsletter and the delivery example. Each needs a different decision. Switching tabs keeps your attempts until reload. **Retry case** clears the selected case. These three cases use fixed, fictional outcomes. The sample code illustrates a possible cause. No checkout, signup, AI session or project access is involved. For a real three-way comparison on fictional files, use the [file recovery drill](https://autominhlinh.github.io/ai-change-guard/).
 
+## Try a case without a walkthrough
+
+[Open the Agent workshop](https://autominhlinh.github.io/ai-change-guard/learn/workshop.html). Choose a project and inspect what changed. Run the sample test and ask which version it covered. You can make a prediction before looking at the evidence. [Read about practice progress and agent scoring](WORKSHOP.md).
+
 ## Continue in a new chat
 
 Open [Builder tools](https://autominhlinh.github.io/ai-change-guard/learn/#tools) and choose **Start a blank task**. Describe the change, what must survive and a check someone can repeat. Try “Keep a half-written message when the menu closes.” Type a few words, close and reopen the menu, then check that they remain.
