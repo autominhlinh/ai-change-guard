@@ -13,7 +13,7 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test workshop-test.mjs practice-test.mjs test.mjs framework-test.mjs recovery/test.mjs recovery/coordination-test.mjs recovery/parts-test.mjs recovery/independent-test.mjs recovery/benchmark-test.mjs editor/test-editor.cjs profile-test.mjs lab/task.test.mjs lab/benchmark.test.mjs",
+    "test": "npm --prefix desktop test && node --test workshop-test.mjs practice-test.mjs test.mjs framework-test.mjs recovery/test.mjs recovery/coordination-test.mjs recovery/parts-test.mjs recovery/independent-test.mjs recovery/benchmark-test.mjs editor/test-editor.cjs profile-test.mjs lab/task.test.mjs lab/benchmark.test.mjs",
     "recovery:bench": "node lab/benchmark.mjs run"
   },
   "devDependencies": {
