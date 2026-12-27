@@ -1,6 +1,16 @@
-See the [development timeline guide](https://github.com/autominhlinh/ai-change-guard/blob/main/AGENTS-GUIDE.md#review-in-vs-code) for the Explorer view and external CLI sessions.
-
 # AI Change Guard for VS Code
+
+Recover selected AI edits while preserving your draft and later independent work. Review the diff and export a separate copy. Your working files stay untouched during review.
+
+## New in 0.7.0
+
+Open **Explorer > AI Change Guard · Recovery Timeline** in one trusted local folder. Save all buffers first.
+
+1. Capture selected files before the agent writes. Checkpoints contain plaintext. Exclude secrets and keep a backup.
+2. Seal the edit immediately after the agent saves. Expand a checkpoint and click a file.
+3. Select the parts to undo, review the read-only diff and export to a new folder. Overlapping changes block export.
+
+Use **Review External Agent Sessions** to open a trusted sessions folder created by the CLI or MCP. [Read the agent guide](https://github.com/autominhlinh/ai-change-guard/blob/v0.7.0/AGENTS-GUIDE.md).
 
 ## Browse earlier edits
 
@@ -12,7 +22,7 @@ A capture reserves the selected files for cooperating sessions in the same exten
 
 Use **AI Change Guard: Show Checkpoint History** to check storage use and review older checkpoints. The age threshold is a reminder only. Nothing is automatically deleted.
 
-[Try the interactive sample](https://autominhlinh.github.io/web-growth-guard-examples/recovery.html) before working on a project.
+[Try the interactive sample](https://autominhlinh.github.io/ai-change-guard/) before working on a project.
 
 1. Save your work in one trusted local folder. Run **AI Change Guard: Capture Recovery Checkpoint** and choose saved text files before the agent edits. Keep a separate backup. This command saves full plaintext in local extension storage. Exclude credentials and sensitive files.
 2. Pause other writers. When the agent finishes, save files and run **AI Change Guard: Seal Agent Edit**. Every selected change during this interval is treated as the agent’s work.
@@ -20,7 +30,7 @@ Use **AI Change Guard: Show Checkpoint History** to check storage use and review
 4. Review the tabs. Choose **Export selected** to write a new, partial copy outside the project. Its manifest opens in the editor. Conflicts stop the export and stale plans require another preview. No edits are applied to the source.
 5. **AI Change Guard: Detach Recovery Checkpoint** expires previews and disconnects the session. Private files remain in extension storage. Do not share the vault or sync the preview over your project.
 
-This file-level workflow supports up to 64 UTF-8 source and document files. Use the [command wrapper](https://github.com/autominhlinh/web-growth-guard-examples/blob/change-guard-v0.6.0/change-guard/recovery/QUICKSTART.md) for automatic capture around a foreground command. No global hook is installed.
+This file-level workflow supports up to 64 UTF-8 source and document files. Use the [command wrapper](https://github.com/autominhlinh/ai-change-guard/blob/v0.7.0/recovery/QUICKSTART.md) for automatic capture around a foreground command. No global hook is installed.
 
 ## Check file scope
 
@@ -38,4 +48,4 @@ Start a review before an agent edits your files. Use one trusted local folder, a
 
 Only saved files count. External edits may leave the status bar stale. Recheck manually before handoff. No telemetry or cloud account. The extension hashes files locally and Git mode can invoke trusted Git filters. No writes to project code. No automatic undo or deployment.
 
-[Project documentation](https://github.com/autominhlinh/web-growth-guard-examples/tree/change-guard-v0.6.0/change-guard)
+[Project documentation](https://github.com/autominhlinh/ai-change-guard/tree/v0.7.0)

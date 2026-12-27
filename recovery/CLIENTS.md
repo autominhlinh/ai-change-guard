@@ -2,13 +2,17 @@
 
 Use an isolated project copy first. Only saved text is covered. Keep an independent backup. Checkpoints store full plaintext. Exclude personal records, credentials, private keys and shared or synchronized directories.
 
-Download the 0.6.0 portable ZIP or the Recovery MCPB from [GitHub](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.6.0). Verify SHA256SUMS, then unpack to a trusted directory outside the project. For a desktop client that imports MCPB, select the bundle and supply the private configuration file when prompted. For manual stdio setup, use Node.js 22+ and the unpacked server.cjs.
+Download the 0.7.0 portable ZIP or the Recovery MCPB from [GitHub](https://github.com/autominhlinh/ai-change-guard/releases/tag/v0.7.0). Verify SHA256SUMS, then unpack to a trusted directory outside the project. For a desktop client that imports MCPB, select the bundle and supply the private configuration file when prompted. For manual stdio setup, use Node.js 22+ and the unpacked server.cjs.
+
+## Reusable profiles in 0.7.0
+
+For manual stdio clients, create a profile with the portable ZIP's `agent.mjs` and follow the [agent setup guide](https://github.com/autominhlinh/ai-change-guard/blob/v0.7.0/AGENTS-GUIDE.md). In the Codex or Claude Code examples below, replace `--checkpoint-config` with `--guard-profile` and use the absolute profile path. Each new server process chooses a fresh vault. Keep one server process for the entire task. The desktop MCPB prompt still expects a single-task config with a fresh `vault`, as shown below.
 
 ## Coordinate two clients
 
 Give each client a different private config and fresh vault. Put both vaults under the same trusted local parent, for example /private/sessions/a and /private/sessions/b. Both clients must use the same project root. Before editing, require STARTED. On BUSY, wait without writing. After the first writer seals, reread the current files before retrying the second capture. Keep writers paused if a tool call fails.
 
-The server never captures on discovery. For automatic protection around a trusted foreground program, use the [private profile and benchmark](https://github.com/autominhlinh/web-growth-guard-examples/blob/change-guard-v0.6.0/change-guard/recovery/QUICKSTART.md). Choose one capture method per edit. Running the same checkpoint twice will cause contention. An interrupted client may leave reservations. Never force a release.
+The server never captures on discovery. For automatic protection around a trusted foreground program, use the [private profile and benchmark](https://github.com/autominhlinh/ai-change-guard/blob/v0.7.0/recovery/QUICKSTART.md). Choose one capture method per edit. Running the same checkpoint twice will cause contention. An interrupted client may leave reservations. Never force a release.
 
 ## Private configuration
 

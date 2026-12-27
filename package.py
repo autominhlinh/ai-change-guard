@@ -5,7 +5,7 @@ from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
-ZIP = DIST / "ai-change-guard-0.7.0-dev.1.zip"
+ZIP = DIST / "ai-change-guard-0.7.0.zip"
 FILES = [
     "agent.mjs", "AGENTS-GUIDE.md", "PILOT.md", "CONTRIBUTING.md", "REFERENCE.md",
     "recovery/protect.mjs", "recovery/coordinate.mjs", "recovery/timeline.mjs", "recovery/race.mjs",
@@ -39,8 +39,8 @@ def bundle(file, entries):
 skill = {name: source for name, source in sources.items() if name.startswith("ai-change-guard/")}
 for name in ["LICENSE", "NOTICE.txt"]:
     skill["ai-change-guard/" + name] = sources[name]
-checks = bundle(ZIP, sources) + bundle(DIST / "ai-change-guard-skill-0.7.0-dev.1.zip", skill)
-checks += bundle(DIST / "ai-change-guard-recovery-0.7.0-dev.1.mcpb", {
+checks = bundle(ZIP, sources) + bundle(DIST / "ai-change-guard-skill-0.7.0.zip", skill)
+checks += bundle(DIST / "ai-change-guard-recovery-0.7.0.mcpb", {
     "server.cjs": DIST / "server.cjs", "manifest.json": ROOT / "recovery/manifest.json",
     "LICENSE": ROOT / "LICENSE", "NOTICE.txt": DIST / "NOTICE.txt",
     "CLIENTS.md": ROOT / "recovery/CLIENTS.md",
