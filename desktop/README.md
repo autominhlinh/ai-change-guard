@@ -8,7 +8,7 @@ Working across sessions? [Check the next edit against a saved scope](DAILY.md). 
 
 [Practice with a fictional order](https://autominhlinh.github.io/ai-change-guard/continue/) or open **Continuity Kit** in the desktop source build. The controls share the [local kit journal](KIT.md) with the CLI and the VS Code source build. The older **Agent handoff** screen uses a separate checkpoint format.
 
-Use a trusted checkout, Node.js 22+ and Python 3.12 in a virtual environment with PySide6 6.11.2. For the kit on macOS or Linux, run `python3 -m venv .venv`, then `.venv/bin/python -m pip install PySide6-Essentials==6.11.2` and `.venv/bin/python desktop.py` from this directory. Windows setup follows below. Windows account protection applies only to the older desktop note feature. **Kit data is plain text on every system.**
+Use a trusted checkout, Node.js 22+ and Python 3.12 in a virtual environment with PySide6 6.11.2. For the kit on macOS or Linux, run `python3 -m venv .venv`, then `.venv/bin/python -m pip install PySide6-Essentials==6.11.2` and `.venv/bin/python desktop.py` from this directory. A minimal Ubuntu runner also needs the Qt runtime libraries `libegl1`, `libgl1`, `libxkbcommon0` and `libdbus-1-3`. Windows setup follows below. Windows account protection applies only to the older desktop note feature. **Kit data is plain text on every system.**
 
 1. Choose **Set up a kit**, a disposable project copy and a new private folder outside the project. Leave all agents unchecked for manual mode. Preview any new guidance files before confirming.
 2. Select **Start a task**. Choose files to edit and a separate set to watch, then review the list. Save your selection before changing a file.
