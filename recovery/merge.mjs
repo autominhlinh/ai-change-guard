@@ -1,15 +1,34 @@
 // Invert the selected edit against a later copy. Every offset is relative
 // to the sealed post-agent text. Ambiguous alignments require human review.
+export const maxLines = 50000
+export function lineCount(text) {
+  let count = text && !text.endsWith('\n') ? 1 : 0
+  for (let i=0; i<text.length; i++) if (text.charCodeAt(i)===10) count++
+  return count
+}
 function edits(base, target) {
-  const width = target.length + 1
+  const large = Math.max(base.length,target.length)>1600
+  const band = 64
+  if (large && Math.abs(base.length-target.length)>band) return null
+  // Any alignment costing <=64 inserts/deletes stays in this diagonal band.
+  // Thus all optimal alternatives are visible when we accept a large diff.
+  if (large) return align(base,target,band)
+  return align(base,target,0)
+}
+function align(base,target,band) {
+  const width = band ? 2*band+1 : target.length + 1
   const grid = new Uint16Array((base.length + 1) * width)
-  const at = (i, j) => grid[i * width + j]
+  const offset = (i,j) => i*width+j+(band ? band-i : 0)
+  const at = (i,j) => band && Math.abs(i-j)>band ? -1 : grid[offset(i,j)]
   for (let i = base.length - 1; i >= 0; --i) {
-    for (let j = target.length - 1; j >= 0; --j) {
-      grid[i * width + j] = base[i] === target[j]
+    const end = band ? Math.min(i+band,target.length-1) : target.length-1
+    const start = band ? Math.max(0,i-band) : 0
+    for (let j = end; j >= start; --j) {
+      grid[offset(i,j)] = base[i] === target[j]
         ? 1 + at(i + 1, j + 1) : Math.max(at(i + 1, j), at(i, j + 1))
     }
   }
+  if (band && base.length+target.length-2*at(0,0)>band) return null
   const result = []
   let i = 0, j = 0
   while (i < base.length || j < target.length) {
@@ -46,8 +65,8 @@ export function inverse(before, sealed, current) {
   }
   const conflict = {action:'conflict'}
   if ([before,sealed,current].includes(null)) return conflict
+  if ([before,sealed,current].some(s=>lineCount(s)>maxLines)) return conflict
   const lines = [before,sealed,current].map(s => s.match(/[^\n]*\n|[^\n]+$/g) || [])
-  if (lines.some(a => a.length > 1600)) return conflict
   const [original, base, now] = lines
   const undo = edits(base, original), later = edits(base, now)
   if (!undo || !later) return conflict
@@ -68,11 +87,11 @@ export function inverse(before, sealed, current) {
 // Number independent reversals in current-file coordinates. Derive them
 // only after the full inverse has excluded all competing changes.
 export function segments(current, proposed) {
-  if (proposed.action === 'keep') return []
+  if (['keep','conflict'].includes(proposed.action)) return []
   const whole = [{whole:true, line:1}]
   if (current === null || proposed.text === null) return whole
+  if ([current,proposed.text].some(s=>lineCount(s)>maxLines)) return whole
   const [left,right] = [current,proposed.text].map(t=>t.match(/[^\n]*\n|[^\n]+$/g)||[])
-  if (left.length > 1600 || right.length > 1600) return whole
   const changes = edits(left,right)
   if (!changes?.length) return whole
   return changes.map(e=>({...e,line:e.start+1,removed:e.end-e.start,inserted:e.lines.length}))

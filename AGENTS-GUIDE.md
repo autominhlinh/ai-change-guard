@@ -14,6 +14,17 @@ This writes a new profile once, with the project root, selection and a sessions 
 
 ## Choose one capture method per task
 
+### Inspect first or protect a command automatically
+
+```sh
+node agent.mjs check /private/demo/profile.json
+node agent.mjs auto /private/demo/profile.json -- /absolute/path/to/node /tools/reviewed-edit.mjs
+```
+
+The read-only check reports the selected count, bytes, missing files and size warnings. A missing path can represent a planned creation. Check the spelling locally. Auto checks the selection, stops above 50,000 lines or at 90% of a byte limit, then reserves and captures before launching one trusted foreground process. It seals normal exits including nonzero exits, checks the recovery plan and emits a count to stderr. The child's own output passes through and may be private. An interrupted run can leave a reservation. Inspect it before doing anything else.
+
+Use this command as your local task launcher. It installs no hooks, starts no watcher and never exports or applies changes. A nonzero child exit is preserved when sealing succeeds. A successful child with a non-ready plan returns 1. Input or capture problems return 2 and contention returns 3.
+
 ### Foreground CLI
 
 ```sh
@@ -42,10 +53,10 @@ The tools accept no arguments. They do not launch commands, apply changes or exp
 
 ## Review in VS Code
 
-Install AI Change Guard 0.7.0 from the [release](https://github.com/autominhlinh/ai-change-guard/releases/tag/v0.7.0) using **Extensions > Install from VSIX** and open one trusted local project.
+Install AI Change Guard 0.8.0 from the [release](https://github.com/autominhlinh/ai-change-guard/releases/tag/v0.8.0) using **Extensions > Install from VSIX** and open one trusted local project.
 
 - For a manual session, open **Explorer → AI Change Guard · Recovery Timeline**. Use **Capture Recovery Checkpoint**, edit and save, then **Seal Agent Edit** before doing other work. Expand a date, select a file and choose the parts to undo. Review the read-only diff before exporting.
 - For CLI or MCP sessions, use **Review External Agent Sessions** and select the private `sessions` directory. Choose a ready entry, select parts, review and export. The exported manifest opens in VS Code. Review files under `selected` next to it. The extension uses its own storage for manual capture. Do not run both methods on the same task.
-- An unverified, open or conflicting checkpoint cannot be exported. Compare manually. Edits on adjacent lines can also conflict. A stale plan requires a new preview.
+- Open **Recovery Dashboard** to choose a checkpoint, files and changes. A PARTIAL checkpoint allows explicit selection of independent files only. Leave locked files alone. OPEN, UNVERIFIED and CONFLICT cannot be exported. Compare manually. Edits on adjacent lines can also conflict. A stale plan requires a new preview.
 
 For terminal-only review, see [Timeline commands](recovery/QUICKSTART.md). Numeric part IDs are intentionally redacted. Never guess which one to export. Review copies and receipts remain local. Remove them yourself only after review and backup.

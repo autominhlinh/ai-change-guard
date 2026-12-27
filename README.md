@@ -4,7 +4,9 @@
 
 [Try the interactive recovery demo](https://autominhlinh.github.io/ai-change-guard/) · [Connect a coding agent](AGENTS-GUIDE.md) · [Report a technical result](https://github.com/autominhlinh/ai-change-guard/issues/new/choose)
 
-[Download 0.7.0](https://github.com/autominhlinh/ai-change-guard/releases/tag/v0.7.0) · [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=autominhlinh.ai-change-guard) · [Open VSX](https://open-vsx.org/extension/autominhlinh/ai-change-guard) · [MCP setup](recovery/CLIENTS.md)
+**New in 0.8.0** · Review independent files even when one conflicts. Use the recovery dashboard in VS Code or run `node agent.mjs check PROFILE` before a protected task. [See the five-file trial and reproduce the 50,000-line test](BENCHMARK.md).
+
+[Download 0.8.0](https://github.com/autominhlinh/ai-change-guard/releases/tag/v0.8.0) · [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=autominhlinh.ai-change-guard) · [Open VSX](https://open-vsx.org/extension/autominhlinh/ai-change-guard) · [MCP setup](recovery/CLIENTS.md)
 
 ## Try it without an account
 
@@ -36,7 +38,7 @@ Checkpoints, profiles and exports can contain sensitive plaintext. Use a private
 
 ## Development and provenance
 
-This is the standalone development home of AI Change Guard, split from [Web Growth Guard examples at 6d4c4d9](https://github.com/autominhlinh/web-growth-guard-examples/tree/6d4c4d93d4a2eadd941dbad3f58ac6c949a5595f/change-guard). The [0.6.0 downloads](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.6.0) stay at their original URLs. Version 0.7.0 adds the Explorer timeline and reusable MCP profiles.
+This is the standalone development home of AI Change Guard, split from [Web Growth Guard examples at 6d4c4d9](https://github.com/autominhlinh/web-growth-guard-examples/tree/6d4c4d93d4a2eadd941dbad3f58ac6c949a5595f/change-guard). The [0.6.0 downloads](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.6.0) stay at their original URLs. The [0.7.0 release](https://github.com/autominhlinh/ai-change-guard/releases/tag/v0.7.0) introduced the Explorer timeline and reusable MCP profiles.
 
 ```sh
 npm ci --ignore-scripts

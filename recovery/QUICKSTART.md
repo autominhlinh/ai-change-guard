@@ -33,7 +33,7 @@ node recovery/timeline.mjs export /work/demo /private/sessions ID PLAN /private/
 
 Use an absolute path to a trusted foreground executable, then its arguments. The profile cannot specify a command. Each invocation reserves the files before capture, creates a new vault and seals the saved result when the command returns. A normal nonzero exit is preserved. Check the JSON status on stderr as a child process may also return 3. The wrapper never launches a second writer on BUSY (exit 3). Stop on ERROR or INCOMPLETE.
 
-Use the ID of a READY row, then the plan digest and part IDs from preview. Dates are local file timestamps shown in UTC. The timeline checks at most 100 direct child sessions in a trusted parent. OPEN and UNVERIFIED require manual review. A conflict or a stale plan blocks export. Older sessions without a receipt can still be inspected with the original sealed digest and parts.mjs. Never paste a local timeline into an agent prompt.
+Use the ID of a READY or PARTIAL row, then the plan digest and part IDs from preview. Dates are local file timestamps shown in UTC. The timeline checks at most 100 direct child sessions in a trusted parent. OPEN and UNVERIFIED require manual review. A stale plan blocks export. A PARTIAL plan lists blocked file numbers and offers parts only from independent files. A CONFLICT plan has no available changes. Older sessions without a receipt can still be inspected with the original sealed digest and parts.mjs. Never paste a local timeline into an agent prompt.
 
 ## What the reservation covers
 
@@ -69,7 +69,7 @@ node recovery/recover.mjs plan /work/demo /private/run-01 SEALED_DIGEST
 node recovery/recover.mjs export /work/demo /private/run-01 SEALED_DIGEST PLAN_DIGEST /private/preview-01
 ```
 
-A stale plan requires another inspection. Conflicts stop the whole export. A completed preview has a manifest and a partial tree of selected files. An omitted file remains untouched in the original. Never copy the entire preview over a project. Review individual differences and test in a disposable copy. No Git history, file permissions, unsaved buffers or ownership information are restored. Up to 64 supported UTF-8 text files, 512 KiB per file and 4 MiB per checkpoint. Three-way merging is limited to 1,600 lines per version. Ambiguous or adjacent edits can require manual review.
+A stale plan requires another inspection. Selecting even one blocked file stops export. The manifest records blocked numbers. A completed preview has a manifest and a partial tree of selected files. An omitted file remains untouched in the original. Never copy the entire preview over a project. Review individual differences and test in a disposable copy. No Git history, file permissions, unsaved buffers or ownership information are restored. Up to 64 supported UTF-8 text files, 512 KiB per file and 4 MiB per checkpoint. Three-way merging supports up to 50,000 lines per version. Above 1,600 lines each comparison allows at most 64 insertions plus deletions. Ambiguous or adjacent edits can require manual review.
 
 ## Optional MCP recovery
 

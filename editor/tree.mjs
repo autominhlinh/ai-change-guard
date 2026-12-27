@@ -3,6 +3,7 @@ import { timeline, choose } from '../recovery/timeline.mjs'
 import { localPreview } from '../recovery/recover.mjs'
 
 const advice = {
+  PARTIAL: 'Expand to review independent files. Conflicts are locked.',
   CONFLICT: 'Edits touch or overlap. Compare with your backup manually. No export.',
   UNVERIFIED: 'Check the folder and the original receipt before reviewing.',
   OPEN: 'Wait for the writer. If interrupted, inspect the checkpoint manually.'
@@ -19,7 +20,7 @@ export function registerTimeline(ctx, context, compare) {
     const selected = choose(timeline(root,parent),item.id)
     if (item.root !== root || selected.sealed !== item.sealed) throw Error('STALE_PLAN')
     const result = localPreview(root,selected.vault,selected.sealed)
-    if (result.status !== 'READY' || (item.plan && result.plan!==item.plan)) throw Error('STALE_PLAN')
+    if (!result.rows || (item.plan && result.plan!==item.plan)) throw Error('STALE_PLAN')
     return {root, ...selected, result}
   }
   const provider = {
@@ -39,11 +40,11 @@ export function registerTimeline(ctx, context, compare) {
           }))
         }
         const {result}=resolve(item)
-        return result.rows.filter(f=>f.parts.length).map(f=>row({
+        return result.rows.filter(f=>f.parts.length || f.action==='conflict').map(f=>row({
           root:item.root, id:item.id, sealed:item.sealed, plan:result.plan,
-          file:f.number, label:f.file, icon:'diff',
-          description:f.action+' · '+f.parts.length+' parts',
-          tooltip:'Select parts and compare in a read-only diff.'
+          file:f.parts.length ? f.number : undefined, label:f.file, icon:f.parts.length?'diff':'lock',
+          description:!f.parts.length?'Conflict · manual review':f.action+' · '+f.parts.length+' parts',
+          tooltip:!f.parts.length?advice.CONFLICT:'Select parts and compare in a read-only diff.'
         }))
       } catch {
         return [row({label:'Open a trusted folder, save all files and refresh',icon:'warning'})]

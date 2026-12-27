@@ -2,7 +2,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { directory, disjoint, safeList } from './recovery/recover.mjs'
+import { directory, disjoint, safeList, inspectSelection, recover } from './recovery/recover.mjs'
+import { automatic } from './recovery/auto.mjs'
 import { protect, profile } from './recovery/protect.mjs'
 import { timeline } from './recovery/timeline.mjs'
 import { pathToFileURL } from 'node:url'
@@ -33,6 +34,29 @@ if (typeof WGG_SERVER==='undefined' && process.argv[1] && pathToFileURL(process.
     if (mode === 'init' && args.length >= 2) {
       setup(config,args[0],args.slice(1))
       console.log('Profile saved. Keep the private directory outside version control. Checkpoints contain plaintext.')
+    } else if (mode === 'check' && !args.length) {
+      const {root,files}=session(config)
+      console.log(JSON.stringify(inspectSelection(root,files)))
+    } else if (mode === 'auto' && args[0]==='--' && args.length>1) {
+      // One explicit foreground process per checkpoint. No environment hooks.
+      const {root,files,vault}=session(config)
+      const check=inspectSelection(root,files)
+      console.error(JSON.stringify({status:'PREFLIGHT',...check}))
+      if (check.whole || check.nearLimit) {
+        console.error(JSON.stringify({status:'STOPPED',reason:'REVIEW_SELECTION'}))
+        process.exitCode=2
+      } else {
+        const task=automatic(root,vault,files,args.slice(1))
+        if(task.status!=='SEALED') {
+          console.error(JSON.stringify({status:'INCOMPLETE'}))
+          process.exitCode=2
+        } else {
+          const report=recover('plan',root,vault,task.sealed)
+          const changed=report.actions.filter(r=>r.action!=='keep').length
+          console.error(JSON.stringify({status:'SEALED',exit:task.exit,review:report.status,changed}))
+          process.exitCode=task.exit || (report.status==='READY'?0:1)
+        }
+      }
     } else if (mode === 'run' && args[0] === '--' && args.length > 1) {
       const {root,parent,files} = profile(path.resolve(config))
       const r = protect(root,parent,files,args.slice(1))

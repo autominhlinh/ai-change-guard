@@ -1,7 +1,7 @@
 {
   "name": "ai-change-guard",
   "displayName": "AI Change Guard",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "publisher": "autominhlinh",
   "description": "Coordinate agent edits, browse saved checkpoints and preview selective recovery without overwriting source files.",
   "license": "MIT",
@@ -94,6 +94,12 @@
         "title": "Refresh Recovery Timeline",
         "category": "AI Change Guard",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "aiChangeGuard.dashboard",
+        "title": "Open Recovery Dashboard",
+        "category": "AI Change Guard",
+        "icon": "$(dashboard)"
       }
     ],
     "views": {
@@ -108,6 +114,11 @@
     },
     "menus": {
       "view/title": [
+        {
+          "command": "aiChangeGuard.dashboard",
+          "when": "view == aiChangeGuard.timeline",
+          "group": "navigation@1"
+        },
         {
           "command": "aiChangeGuard.checkpoint",
           "when": "view == aiChangeGuard.timeline",

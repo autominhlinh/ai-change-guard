@@ -93,6 +93,18 @@ test('editor session, trust, dirty files, diagnostics, stale state and detachmen
   fs.writeFileSync(other,'second file')
   await commands.timelineDiff(child)
   assert.match(warnings.pop(),/changed/)
+  fs.writeFileSync(other,'overlap')
+  const partial=tree.getChildren().find(item=>item.expandable)
+  assert.equal(tree.getTreeItem(partial).description,'PARTIAL')
+  assert.equal(tree.getTreeItem(tree.getChildren(partial)[1]).command,undefined)
+  const choose=vscode.window.showQuickPick
+  vscode.window.showQuickPick=async (rows,opts)=>opts.title.includes('2/3')?[rows[1]]:choose(rows,opts)
+  await commands.dashboard()
+  assert.match(warnings.pop(),/only files/)
+  vscode.window.showQuickPick=choose
+  assert.equal(await commands.dashboard(),'EXPORTED')
+  assert.deepEqual(JSON.parse(fs.readFileSync(manifest)).blocked,[2])
+  assert.equal(fs.readFileSync(other,'utf8'),'overlap')
   fs.writeFileSync(other,'changed')
   vscode.window.showOpenDialog=async()=>[uri(path.dirname(path.dirname(manifest)))]
   assert.equal(await commands.externalTimeline(),'EXPORTED')

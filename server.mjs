@@ -37,7 +37,7 @@ if(!root || !session) {
   console.error('Provide a project folder and an existing private session.');
   process.exit(2);
 }
-const server=new Server({name:standalone?'ai-change-guard-recovery':'ai-change-guard',version:'0.7.0'},{capabilities:{tools:{}}});
+const server=new Server({name:standalone?'ai-change-guard-recovery':'ai-change-guard',version:'0.8.0'},{capabilities:{tools:{}}});
 const tool={
   name:'review_change',
   description:'Compare one configured working copy with its saved scope and test results. Returns aggregate counts and verdict only.',

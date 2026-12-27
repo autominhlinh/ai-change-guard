@@ -2,7 +2,13 @@
 
 Recover selected AI edits while preserving your draft and later independent work. Review the diff and export a separate copy. Your working files stay untouched during review.
 
-## New in 0.7.0
+## New in 0.8.0
+
+Run **AI Change Guard: Open Recovery Dashboard**. Pick a checkpoint, then use Space to choose files and Enter to continue. Select the changes to compare. Review each diff before choosing **Export selected**. If a file conflicts, leave it out and review only the other files. A change to any file invalidates the preview.
+
+Capture now reports size warnings before saving. Sparse changes on files up to 50,000 lines can be reviewed within a budget of 64 inserted or deleted lines per large comparison. The 512 KiB file and 4 MiB selection limits still apply.
+
+## Explorer timeline
 
 Open **Explorer > AI Change Guard · Recovery Timeline** in one trusted local folder. Save all buffers first.
 
@@ -10,11 +16,11 @@ Open **Explorer > AI Change Guard · Recovery Timeline** in one trusted local fo
 2. Seal the edit immediately after the agent saves. Expand a checkpoint and click a file.
 3. Select the parts to undo, review the read-only diff and export to a new folder. Overlapping changes block export.
 
-Use **Review External Agent Sessions** to open a trusted sessions folder created by the CLI or MCP. [Read the agent guide](https://github.com/autominhlinh/ai-change-guard/blob/v0.7.0/AGENTS-GUIDE.md).
+Use **Review External Agent Sessions** to open a trusted sessions folder created by the CLI or MCP. [Read the agent guide](https://github.com/autominhlinh/ai-change-guard/blob/v0.8.0/AGENTS-GUIDE.md).
 
 ## Browse earlier edits
 
-Run **AI Change Guard: Browse Recovery Timeline** in a trusted local folder. Choose a READY entry by capture time, select individual changes, then review read-only diffs. Export writes a separate copy. OPEN, UNVERIFIED and CONFLICT entries need manual review. The timeline examines up to 100 checkpoints in extension storage. Earlier checkpoints without receipts remain available through their original session.
+Run **AI Change Guard: Browse Recovery Timeline** in a trusted local folder. Choose a READY or PARTIAL entry by capture time, select individual changes, then review read-only diffs. Export writes a separate copy. OPEN, UNVERIFIED and CONFLICT entries need manual review. The timeline examines up to 100 checkpoints in extension storage. Earlier checkpoints without receipts remain available through their original session.
 
 A capture reserves the selected files for cooperating sessions in the same extension storage. Seal before detaching. If another session holds a file, pause editing and talk to its owner. CLI and MCP sessions using another storage location do not share these reservations. Interrupted sessions may require manual inspection. Keep backups.
 
@@ -27,10 +33,10 @@ Use **AI Change Guard: Show Checkpoint History** to check storage use and review
 1. Save your work in one trusted local folder. Run **AI Change Guard: Capture Recovery Checkpoint** and choose saved text files before the agent edits. Keep a separate backup. This command saves full plaintext in local extension storage. Exclude credentials and sensitive files.
 2. Pause other writers. When the agent finishes, save files and run **AI Change Guard: Seal Agent Edit**. Every selected change during this interval is treated as the agent’s work.
 3. After later edits, save again. Run **AI Change Guard: Preview Recovery**. Select one or more changes within each file with Space and press Enter. Each read-only diff compares the current file on the left with the proposed text on the right. An empty side may represent a missing file. Check the action label.
-4. Review the tabs. Choose **Export selected** to write a new, partial copy outside the project. Its manifest opens in the editor. Conflicts stop the export and stale plans require another preview. No edits are applied to the source.
+4. Review the tabs. Choose **Export selected** to write a new, partial copy outside the project. Its manifest opens in the editor. Selecting a conflict stops the export and stale plans require another preview. No edits are applied to the source.
 5. **AI Change Guard: Detach Recovery Checkpoint** expires previews and disconnects the session. Private files remain in extension storage. Do not share the vault or sync the preview over your project.
 
-This file-level workflow supports up to 64 UTF-8 source and document files. Use the [command wrapper](https://github.com/autominhlinh/ai-change-guard/blob/v0.7.0/recovery/QUICKSTART.md) for automatic capture around a foreground command. No global hook is installed.
+This file-level workflow supports up to 64 UTF-8 source and document files. Use the [command wrapper](https://github.com/autominhlinh/ai-change-guard/blob/v0.8.0/recovery/QUICKSTART.md) for automatic capture around a foreground command. No global hook is installed.
 
 ## Check file scope
 
@@ -48,4 +54,4 @@ Start a review before an agent edits your files. Use one trusted local folder, a
 
 Only saved files count. External edits may leave the status bar stale. Recheck manually before handoff. No telemetry or cloud account. The extension hashes files locally and Git mode can invoke trusted Git filters. No writes to project code. No automatic undo or deployment.
 
-[Project documentation](https://github.com/autominhlinh/ai-change-guard/tree/v0.7.0)
+[Project documentation](https://github.com/autominhlinh/ai-change-guard/tree/v0.8.0)
