@@ -8,7 +8,9 @@ import {workflow} from './workflow.mjs'
 import {studio,check,hash} from './studio.mjs'
 import {directory,disjoint} from './recovery/recover.mjs'
 
-const withArg=['begin','label','finish','close','recover']
+import {inbox,relay} from './relay.mjs'
+
+const withArg=['begin','label','finish','close','recover','claim','offer','mark']
 const task=/^run-[0-9a-f-]{36}$/
 const groups=['work','control','fault']
 function read(file){
@@ -86,10 +88,15 @@ export function summary(parent){
   }
   return result
 }
-export function daily(parent,op,key,arg){
+export function daily(parent,op,key,arg,extra,writer){
   const start=performance.now()
   const base=directory(parent)
   check(arg===undefined||withArg.includes(op),'USAGE')
+  check(extra===undefined||['claim','offer','mark'].includes(op),'USAGE')
+  if(op==='inbox'){
+    check(key===undefined,'USAGE')
+    return inbox(base,history,task)
+  }
   if(op==='summary'){
     check(key===undefined,'USAGE')
     return summary(base)
@@ -122,6 +129,13 @@ export function daily(parent,op,key,arg){
     const step=(operation,value)=>workflow(base,operation,key,value)
     const save=event=>append(home,rows,{op,...event},start)
     const closed=!!latest('close')
+    const owner=rows.findLast(r=>r.op==='claim'||r.op==='offer')
+    if(writer!==undefined)check(owner?.op==='claim'&&writer===owner.writer,'WRITER_REQUIRED')
+    if(owner&&!['status','inspect','claim'].includes(op)){
+      check(typeof writer==='string'&&writer.length===36,'WRITER_REQUIRED')
+      if(owner.verifiedOnly)check(['label','review','verify','close'].includes(op),'VERIFY_ONLY')
+      if(owner.reviewOnly)check(['label','review','finish','verify','recover','close'].includes(op),'REVIEW_ONLY')
+    }
     if(op==='label'){
       check(rows.some(x=>x.alert)&&!latest('label')&&['confirmed','false-alarm'].includes(arg),'REVIEW_REQUIRED')
       save({label:arg})
@@ -132,31 +146,36 @@ export function daily(parent,op,key,arg){
     const open=view.state==='OPEN'
     const state={state:view.state,changed:view.changed,watchedChanges:view.currentOutside,later:view.later,alert,
       held:Boolean(alert||view.later||view.card.conflicts||view.card.tests==='operator-reported-fail'||
-        latest('finish')?.held||latest('close')?.held)}
+        (latest('finish')?.held&&!(open&&latest('finish')?.stale&&latest('claim')?.seq>latest('finish').seq))||latest('close')?.held)}
     if(op==='status')return {...state,closed,last:prior.op,needsReview:(alert||rows.some(x=>x.alert))&&!latest('label')}
     check(!closed,'CLOSED')
+    if(['inspect','claim','mark','offer'].includes(op)){
+      return relay({base,key,op,arg,extra,rows,latest,view,step,save,read,go,state,writer})
+    }
     if(op==='pause'){
+      check(!owner,'USE_MARK')
       check(open,'ALREADY_SEALED')
       const saved=step('pause')
       save({alert,step:saved.step,held:alert})
       return {...state,held:alert}
     }
     if(op==='resume'){
-      const old=rows.findLast(x=>x.op==='pause'||x.op==='begin')
+      const old=rows.findLast(x=>['begin','pause','claim','mark','offer'].includes(x.op)&&x.step)
       const result=step('resume',old.step)
       const held=!result.canReuse||state.held
       save({alert,held,stale:result.status==='STALE',resumed:!held})
       return {...state,status:result.status,held}
     }
+    const reviewKey=()=>hash([key,view.revision,view.state,view.card.binding,...(owner?[owner.seq]:[])])
     if(op==='review'){
-      const receipt=hash([key,view.revision,view.state,view.card.binding])
+      const receipt=reviewKey()
       save({alert,receipt})
       return {...state,receipt,files:view.rows.map(({file,status,watch,later})=>({file,status,watch,later}))}
     }
     if(op==='finish'){
       const reviewed=latest('review')
       check(reviewed&&arg===reviewed.receipt,'REVIEW_REQUIRED')
-      if(arg!==hash([key,view.revision,view.state,view.card.binding])){
+      if(arg!==reviewKey()){
         save({alert,held:true,stale:true})
         return {held:true,status:'STALE'}
       }
@@ -186,7 +205,7 @@ export function daily(parent,op,key,arg){
     if(op==='recover'){
       check(!open&&alert,'WATCHED_CHANGE_REQUIRED')
       const reviewed=latest('review')
-      check(reviewed&&arg===reviewed.receipt&&arg===hash([key,view.revision,view.state,view.card.binding]),'REVIEW_REQUIRED')
+      check(reviewed&&arg===reviewed.receipt&&arg===reviewKey(),'REVIEW_REQUIRED')
       const affected=view.rows.filter(r=>r.watch&&r.currentOutside)
       if(!view.plan||!affected.length||affected.some(r=>r.later||!r.parts.length||r.action==='conflict')){
         save({alert,attempt:true,exact:false,held:true})
@@ -216,9 +235,12 @@ export function daily(parent,op,key,arg){
 }
 if(process.argv[1]&&fs.realpathSync(process.argv[1])===fileURLToPath(import.meta.url)){
   try{
-    const [base,op,key,arg,...more]=process.argv.slice(2)
-    check(base&&op&&!more.length&&((op==='summary')===(key===undefined)),'USAGE')
-    const result=daily(base,op,key,arg)
+    const args=process.argv.slice(2)
+    const flag=args.at(-2)==='--writer'
+    const writer=flag?args.splice(-2)[1]:undefined
+    const [base,op,key,arg,extra,...more]=args
+    check(base&&op&&!more.length&&(['summary','inbox'].includes(op)===(key===undefined)),'USAGE')
+    const result=daily(base,op,key,arg,extra,writer)
     console.log(JSON.stringify(result,null,2))
     if(result.held)process.exitCode=1
   }catch(e){
