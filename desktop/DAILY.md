@@ -4,6 +4,8 @@ You asked for a wider checkout button. The agent also touched the discount. How 
 
 Select the button **and** the discount file. Give the agent permission to edit only the button. Guard compares those files with a local checkpoint. It cannot see a change to a file you left out.
 
+Lost the chat or switching agents? [Resume the original task](RELAY.md) using the same private store. After claiming a job, use the new writer ID on each journal command and use mark instead of pause.
+
 ## Try it without a project
 
 From a trusted checkout of this repository with Node.js 22 or later, run these commands.
