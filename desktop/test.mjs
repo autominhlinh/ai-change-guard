@@ -8,7 +8,7 @@ import {studio} from './studio.mjs'
 import {cases,score,runTrials} from './benchmark.mjs'
 import {actions,decisions} from './docs/learn/scenarios.mjs'
 function fixture(t){
-  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'guard-test-'))
+  const temp=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'guard-test-'))
   t.after(()=>fs.rmSync(temp,{recursive:true,force:true}))
   const root=path.join(temp,'project'),base=path.join(temp,'sessions')
   fs.mkdirSync(root)

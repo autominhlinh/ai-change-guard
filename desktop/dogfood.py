@@ -2,8 +2,8 @@ import json,tempfile,subprocess,hashlib
 from pathlib import Path
 def run():
     with tempfile.TemporaryDirectory() as tmp:
-        root=Path(tmp)/'project'
-        store=Path(tmp)/'store'
+        root=Path(tmp).resolve()/'project'
+        store=Path(tmp).resolve()/'store'
         root.mkdir()
         store.mkdir()
         f=root/'README.md'

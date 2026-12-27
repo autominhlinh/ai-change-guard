@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import os from 'node:os'
 import fs from 'node:fs'
-const temp=fs.mkdtempSync(path.join(os.tmpdir(),'guard-stdio-'))
+const temp=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'guard-stdio-'))
 const base=path.join(temp,'sessions')
 fs.mkdirSync(base)
 const {id,lesson}=studio(base,{op:'demo',index:0})

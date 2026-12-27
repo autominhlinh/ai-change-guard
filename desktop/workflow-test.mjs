@@ -7,7 +7,7 @@ import {studio} from './studio.mjs'
 import {workflow} from './workflow.mjs'
 
 function trial(t){
-  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'guard-flow-'))
+  const tmp=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'guard-flow-'))
   t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}))
   const base=path.join(tmp,'sessions'),root=path.join(tmp,'local')
   fs.mkdirSync(base)

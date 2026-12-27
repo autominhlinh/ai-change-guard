@@ -48,7 +48,7 @@ export function score(input){
   return {version,available,submitted:ids.size,missing:available-ids.size,passed:results.filter(x=>x.passed).length,categories,results}
 }
 export function runTrials(){
-  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'guard-bench-'))
+  const temp=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'guard-bench-'))
   try{
   const base=path.join(temp,'runs')
   fs.mkdirSync(base)

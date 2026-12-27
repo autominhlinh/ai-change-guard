@@ -31,8 +31,8 @@ def theme(text):
 
 def rehearsal(name,filename,before,after,check,want):
     with tempfile.TemporaryDirectory(prefix='guard-extra-') as tmp:
-        root=Path(tmp)/'project'
-        base=Path(tmp)/'runs'
+        root=Path(tmp).resolve()/'project'
+        base=Path(tmp).resolve()/'runs'
         base.mkdir()
         root.mkdir()
         f=root/filename
