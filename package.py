@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 ZIP = DIST / "ai-change-guard-0.8.0.zip"
 FILES = [
-    "agent.mjs", "AGENTS-GUIDE.md", "PILOT.md", "BENCHMARK.md", "CONTRIBUTING.md", "REFERENCE.md",
+    "agent.mjs", "recovery/board.mjs", "LAB.md", "docs/sample.mjs", "lab/drill.mjs", "lab/README.md", "lab/benchmark.mjs", "lab/suite.mjs", "lab/adapter.mjs", "AGENTS-GUIDE.md", "PILOT.md", "BENCHMARK.md", "CONTRIBUTING.md", "REFERENCE.md",
     "recovery/protect.mjs", "recovery/coordinate.mjs", "recovery/timeline.mjs", "recovery/race.mjs",
     "recovery/parts.mjs", "recovery/history.mjs", "recovery/CLIENTS.md",
     "recovery/auto.mjs", "recovery/safety.mjs", "recovery/recover.mjs", "recovery/merge.mjs",

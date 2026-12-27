@@ -37,6 +37,11 @@
   "contributes": {
     "commands": [
       {
+        "command": "aiChangeGuard.practice",
+        "title": "Practice Recovery on a Sample Checkout",
+        "category": "AI Change Guard"
+      },
+      {
         "command": "aiChangeGuard.start",
         "title": "Start a Local Review",
         "category": "AI Change Guard"

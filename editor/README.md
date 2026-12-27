@@ -2,6 +2,10 @@
 
 Recover selected AI edits while preserving your draft and later independent work. Review the diff and export a separate copy. Your working files stay untouched during review.
 
+## Source preview
+
+In an Extension Development Host, run **Practice Recovery on a Sample Checkout**. Pick only the route. Check that the proposed copy keeps the new label and the 8% tax rate. This command is not in the 0.8.0 store build.
+
 ## New in 0.8.0
 
 Run **AI Change Guard: Open Recovery Dashboard**. Pick a checkpoint, then use Space to choose files and Enter to continue. Select the changes to compare. Review each diff before choosing **Export selected**. If a file conflicts, leave it out and review only the other files. A change to any file invalidates the preview.

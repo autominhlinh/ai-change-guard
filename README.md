@@ -4,6 +4,8 @@
 
 [Try the interactive recovery demo](https://autominhlinh.github.io/ai-change-guard/) · [Connect a coding agent](AGENTS-GUIDE.md) · [Report a technical result](https://github.com/autominhlinh/ai-change-guard/issues/new/choose)
 
+**On main** | [Try a two-file recovery](LAB.md) or [test your own adapter on 120 cases](lab/README.md). The practice command, task board and plugin are source previews.
+
 **New in 0.8.0** · Review independent files even when one conflicts. Use the recovery dashboard in VS Code or run `node agent.mjs check PROFILE` before a protected task. [See the five-file trial and reproduce the 50,000-line test](BENCHMARK.md).
 
 [Download 0.8.0](https://github.com/autominhlinh/ai-change-guard/releases/tag/v0.8.0) · [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=autominhlinh.ai-change-guard) · [Open VSX](https://open-vsx.org/extension/autominhlinh/ai-change-guard) · [MCP setup](recovery/CLIENTS.md)

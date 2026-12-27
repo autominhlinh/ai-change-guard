@@ -23,6 +23,15 @@ export function timeline(folder,parent) {
     try {
       directory(vault)
       if(!st.isFile() || st.nlink!==1)throw Error()
+      if(fs.lstatSync(path.join(vault,'task.json'),{throwIfNoEntry:false})){
+        const meta=load(vault,'task')
+        const reservation=load(vault,'reservation')
+        if(!['codex','claude','copilot','human','script'].includes(meta.writer)||
+          !Number.isSafeInteger(meta.number)||meta.number<1||meta.number>9999||
+          !/^[a-f0-9]{64}$/.test(meta.before)||meta.before!==reservation.before)throw Error()
+        row.writer=meta.writer
+        row.task=meta.number
+      }
       const sealedFile=fs.lstatSync(path.join(vault,'sealed.json'),{throwIfNoEntry:false})
       if(!sealedFile)row.status='OPEN'
       else {
@@ -32,6 +41,9 @@ export function timeline(folder,parent) {
         if(id!==undefined && (typeof id!=='string'||!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id)))throw Error()
         row.ended=new Date(sealedFile.mtimeMs).toISOString()
         row.status=preview.status
+        row.files=preview.actions.length
+        row.conflicts=preview.actions.filter(a=>a.action==='conflict').length
+        row.changed=preview.actions.filter(a=>a.action!=='keep').length
         if(preview.rows) {
           if(preview.blocked)row.blocked=preview.blocked.length
           row.parts=preview.rows.reduce((sum,x)=>sum+x.parts.length,0)

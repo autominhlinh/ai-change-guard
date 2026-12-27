@@ -2,37 +2,41 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Undo part of an AI edit, keep a later human change and export a separate review copy. Try the local recovery engine with a fictional checkout.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A script broke checkout. Restore one line without losing the later tax fix. Try AI Change Guard in your browser with two fictional files.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>AI Change Guard · Recovery playground</title>
+<title>Fix the checkout · AI Change Guard</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="demo.js"></script>
 </head>
 <body>
-<header><strong><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 11V3m0 8h8M5 10a12 12 0 1 1-1 10M12 17l4 4 7-9"/></svg> AI Change Guard</strong><a href="https://github.com/autominhlinh/ai-change-guard">GitHub ↗</a></header>
+<header><strong><svg width="32" height="32" aria-hidden="true" viewBox="0 0 32 32"><path d="M5 13V4m0 9h9M6 12a11 11 0 1 1 0 10"/></svg> AI Change Guard</strong><a href="https://github.com/autominhlinh/ai-change-guard">GitHub ↗</a></header>
 <main>
-<h1>Undo the AI edit.<br>Keep your work.</h1>
-<p class="intro">An agent changed the checkout route and button text. You updated the tax rate afterward. Bring back the route without losing the rest.</p>
-<div class="controls"><h2>Recovery playground</h2><button id="reset">↺ Reset example</button></div>
-<section class="board" aria-label="Interactive recovery example">
-<aside><h3>Timeline</h3>
-<ol><li><b>Draft saved</b><small>09:12 · Checkpoint</small></li>
-<li><b>Agent edit</b><small>09:14 · Two changes</small></li>
-<li><b>Your edit</b><small id="later">09:16 · Tax rate</small></li></ol>
-<label class="conf"><input id="conflict" type="checkbox">Try an overlapping edit</label></aside>
-<article><div class="file"><code>checkout.js</code><span id="status"></span></div>
+<div class="intro"><div><small>Recovery drill &nbsp; / &nbsp; 01</small>
+<h1>Checkout broke.<br>Keep the tax fix.</h1></div>
+<p>A script changed the route and the button. You fixed the tax rate afterward. Bring back <code>/checkout</code>, keep <b>Pay now</b> and leave the rate at <b>8%</b>.</p></div>
+<noscript>This drill needs JavaScript. You can also run the local example linked below.</noscript>
+<section class="desk" aria-label="Recovery drill">
+<div class="patch">
+<div class="bar"><h2>What should we undo?</h2><button id="reset">↺ Reset</button></div>
+<div class="file"><b>cart.js</b> <span id="status"></span></div>
 <div id="choices"></div>
-<div id="preview"><h3>Review copy</h3><pre id="copy"></pre></div>
-<div class="actions"><button id="download">Download review copy ↓</button><span aria-live="polite" id="result"></span></div></article>
+<div class="tax"><span>09:16</span> Your later edit <code>6% → 8%</code></div>
+<div class="file"><b>config.js</b><span class="locked" id="second"></span></div>
+<p class="note">You and the script both changed the same setting. This file stays out of the copy.</p>
+<label class="switch"><input type="checkbox" id="conflict"> Try a conflict on the route, too</label>
+</div>
+<aside><div class="ticket"><div class="ticketHead"><strong>ORDER 024</strong><span>Preview</span></div>
+<h2>Corner Books</h2><p class="line">Field notes <span>$25.00</span></p>
+<p class="line">Tax (8%) <span>$2.00</span></p><p class="line total">Total <span>$27.00</span></p>
+<div id="preview"><div class="pay" id="pay"></div><pre id="copy"></pre></div>
+<p id="result" role="status"></p>
+<button id="download" disabled>Save review copy ↓</button>
+</div></aside></section>
+<div class="foot"><p>Two fictional files. Nothing is uploaded. The download is a text copy.</p><a href="https://github.com/autominhlinh/ai-change-guard/issues/new?template=trial.yml">Report a result ↗</a></div>
+<section class="guide"><h2>Watch the two outcomes</h2><p>Each silent clip takes 20 seconds and includes English captions.</p><nav><a href="restore-the-route.mp4">Keep the tax fix</a><a href="lock-the-conflict.mp4">See why export stops</a></nav></section>
+<section class="guide"><h2>Try the same task locally</h2><p>From a reviewed checkout of the <a href="https://github.com/autominhlinh/ai-change-guard">main branch</a> with Node.js 22 or newer, run the disposable exercise. No API key required.</p>
+<pre>node lab/drill.mjs</pre><p>For real tasks, save your work and capture the selected files <em>before</em> the script runs. Checkpoints contain plaintext. Keep secrets out and make a separate backup.</p>
+<nav><a href="https://github.com/autominhlinh/ai-change-guard/blob/main/LAB.md">Protect a task →</a><a href="https://github.com/autominhlinh/ai-change-guard/blob/main/lab/README.md">Run the benchmark →</a><a href="https://github.com/autominhlinh/ai-change-guard/blob/main/BENCHMARK.md">Read the field trial →</a></nav>
 </section>
-<p class="hint">Fictional JavaScript only. This demo runs the recovery engine in your browser. It never opens your files.</p>
-<section class="guide"><h2>Try it on your machine</h2><p>From a reviewed checkout with Node.js 22 or newer, run the disposable example. No install or API key required.</p>
-<pre>node recovery/start.mjs</pre><p>For real edits, capture a checkpoint first. Keep plaintext files in a private, unsynced folder and exclude secrets.</p>
-<a href="https://github.com/autominhlinh/ai-change-guard/blob/main/AGENTS-GUIDE.md">Set up your agent →</a></section>
-<section class="guide"><h2>One file conflicts. What about the others?</h2>
-<p>In 0.8.0, open the Recovery Dashboard in VS Code. Choose a partial checkpoint, leave locked files out and compare the remaining changes. Only the parts you confirm go into the review copy.</p>
-<p>In a scripted trial across four maintained projects, all five files kept a later independent edit. All ten overlapping or adjacent changes were blocked.</p>
-<a href="https://github.com/autominhlinh/ai-change-guard/blob/main/BENCHMARK.md">Review the trial and 50,000-line test →</a></section>
-<footer><a href="https://github.com/autominhlinh/ai-change-guard/issues/new/choose">Report a result with a fictional example</a><span>MIT · Free and open source</span></footer>
 </main></body></html>

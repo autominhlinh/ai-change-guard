@@ -14,6 +14,8 @@ body:
         - CLI
         - MCP
         - VS Code
+        - Codex practice plugin
+        - Recovery benchmark
     validations:
       required: true
   - type: dropdown
@@ -25,10 +27,18 @@ body:
         - Confusing setup or preview
         - Unexpected conflict
         - Unexpected output
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Have you run this exercise before?
+      options:
+        - First run
+        - Returning after an earlier run
+        - Prefer not to say
   - type: textarea
     id: example
     attributes:
       label: Steps, expected and actual result
-      description: Use a fictional example only. Include the tool version if known.
+      description: Use a fictional example only. Include version, case ID and any steps that were unclear.
     validations:
       required: true

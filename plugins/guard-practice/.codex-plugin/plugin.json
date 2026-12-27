@@ -1,0 +1,6 @@
+{
+  "name": "guard-practice",
+  "version": "0.1.0",
+  "description": "Practice a selective recovery with a fictional checkout, then inspect a local task plan.",
+  "skills": "./skills/"
+}

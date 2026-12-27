@@ -1,74 +1,67 @@
-import { inverse, segments, compose } from './engine.js'
+import {inverse,segments,compose} from './engine.js'
+import {sample} from './sample.mjs'
 
-const byId = id => document.getElementById(id)
-const draft = 'const route = "/checkout"\nconst currency = "USD"\nconst label = "Pay"\nconst country = "US"\nconst tax = 0.06\n'
-const sealed = draft.replace('/checkout','/pay').replace('"Pay"','"Pay now"')
-const checked = new Set()
+const el = id=>document.getElementById(id)
 let proposal
-
+const money = text=>text.match(/label = "([^"]+)"/)[1]
 function render() {
-  const overlap = byId('conflict').checked
-  const current = sealed.replace('0.06','0.08').replace('/pay',overlap?'/cart':'/pay')
-  const recovery = inverse(draft,sealed,current)
-  const blocked = recovery.action==='conflict'
-  const area = byId('choices')
+  proposal=null
+  const {draft,sealed,current,goal,config}=sample(el('conflict').checked)
+  const excluded=inverse(...config)
+  const plan=inverse(draft,sealed,current)
+  const area=el('choices')
   area.replaceChildren()
-  byId('later').textContent = overlap?'09:16 · Tax and route':'09:16 · Tax rate'
-  byId('status').textContent = blocked?'Conflict':'Ready'
-  byId('status').classList.toggle('blocked',blocked)
-  byId('preview').hidden = blocked
-  byId('download').disabled = true
-  proposal = null
-  if (blocked) {
-    const p = document.createElement('p')
-    p.textContent = 'You edited the same route after the agent. Compare all three versions manually. Export is blocked for the entire checkpoint.'
-    const versions = document.createElement('pre')
-    versions.textContent = 'Draft    /checkout\nAgent    /pay\nYours    /cart'
-    area.append(p,versions)
-    byId('result').textContent = 'No files changed.'
+  el('download').disabled=true
+  el('second').textContent=excluded.action==='conflict'?'Locked · overlap':'Check manually'
+  const blocked=plan.action!=='merge'||excluded.action!=='conflict'
+  el('preview').hidden=blocked
+  el('status').textContent=blocked?'Locked · overlap':'2 script edits'
+  if(blocked){
+    el('copy').textContent=''
+    const pre=document.createElement('pre')
+    pre.textContent='Draft   /checkout\nScript  /pay\nYours   /cart'
+    area.append(pre)
+    el('result').textContent='Both files need review. Reset to try independent edits.'
     return
   }
-  const row = {...recovery,current,parts:segments(current,recovery)}
-  function update() {
-    proposal = checked.size?compose(row,[...checked]):null
-    byId('copy').textContent = proposal ?? current
-    byId('download').disabled = !proposal
-    byId('result').textContent = checked.size?
-      checked.size+' of 2 edits reversed · Your tax rate stays at 8%.':'Select a change to undo.'
+  const row={...plan,current,parts:segments(current,plan)}
+  function update(){
+    const picks=[...area.querySelectorAll(':checked')].map(input=>Number(input.value))
+    proposal=picks.length?compose(row,picks):null
+    const text=proposal??current
+    el('copy').textContent=text.split('\n').filter(line=>/route|label|tax/.test(line)).join('\n')
+    el('pay').textContent=money(text)+'  →  '+text.match(/route = "([^"]+)"/)[1]
+    const solved=proposal===goal
+    el('result').classList.toggle('win',solved)
+    el('result').textContent=solved?'Fixed. The route is back, the new label and 8% tax survived.':
+      !picks.length?'Select an edit to see the result.':
+      picks.length===2?'The route works. Can you keep the new label?':'That changed the button. The route still points to /pay.'
+    el('download').disabled=!solved
   }
   row.parts.forEach((part,i)=>{
-    const label = document.createElement('label')
-    const box = document.createElement('input')
-    box.type = 'checkbox'
-    box.checked = checked.has(i+1)
-    box.addEventListener('change',()=>{
-      if(box.checked) checked.add(i+1)
-      else checked.delete(i+1)
-      update()
-    })
-    const title = document.createElement('b')
-    title.textContent = i===0?'Undo route change':'Undo button text'
-    const diff = document.createElement('code')
-    diff.textContent = current.split('\n')[part.start].split(' = ')[1]+' → '+part.lines[0].trim().split(' = ')[1]
-    label.append(box,title,diff)
-    area.append(label)
+    const line=document.createElement('label')
+    line.className='edit'
+    const box=document.createElement('input')
+    box.type='checkbox'
+    box.value=i+1
+    box.onchange=update
+    const title=document.createElement('strong')
+    title.textContent=i?'Button label':'Checkout route'
+    const diff=document.createElement('code')
+    diff.textContent=current.split('\n')[part.start].split(' = ')[1]+' → '+part.lines[0].trim().split(' = ')[1]
+    line.append(box,title,diff)
+    area.append(line)
   })
   update()
 }
-byId('download').onclick = ()=>{
-  if(!proposal) return
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([proposal],{type:'text/plain'}))
-  a.download = 'checkout.review.js.txt'
+el('download').onclick=()=>{
+  if(proposal!==sample(false).goal||el('conflict').checked)return
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([proposal],{type:'text/plain'}))
+  a.download='cart.review.js.txt'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
-byId('conflict').onchange = render
-function reset() {
-  byId('conflict').checked=false
-  checked.clear()
-  checked.add(1)
-  render()
-}
-byId('reset').onclick = reset
-reset()
+el('reset').onclick=()=>{el('conflict').checked=false;render()}
+el('conflict').onchange=render
+render()

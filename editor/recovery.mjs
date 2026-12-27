@@ -1,3 +1,4 @@
+import {drill} from '../lab/drill.mjs'
 import { registerTimeline } from './tree.mjs'
 import { directory, disjoint, inspectSelection } from '../recovery/recover.mjs'
 import {reserve,finish} from '../recovery/coordinate.mjs'
@@ -227,12 +228,30 @@ export function recoveryCommands(ctx,target) {
     const parent=directory(selection[0].fsPath)
     disjoint(root,parent)
     const rows=timeline(root,parent)
-    const item=await vscode.window.showQuickPick(rows.map(r=>({label:r.started+' · '+r.status,id:r.id})),{title:'Review an agent session · select READY or PARTIAL'})
+    const item=await vscode.window.showQuickPick(rows.map(r=>({label:(r.writer??'unknown')+' #'+(r.task??'—')+' · '+r.status,description:r.started,detail:r.id?r.changed+' changed · '+r.conflicts+' locked · '+r.parts+' parts':'Manual review required',id:r.id})),{title:'Review an agent session · select READY or PARTIAL'})
     if(!item)return
     clean(root)
     const selected=choose(rows,item.id)
     return compare({root,vault:selected.vault,sealed:selected.sealed},true)
   }
+  async function practice() {
+    clean(target())
+    const result=await drill(async row=>{
+      const picks=await vscode.window.showQuickPick(row.parts.map((part,i)=>({
+        label:i?'Undo the button label':'Undo the route',
+        description:'Line '+part.line,number:i+1
+      })),{canPickMany:true,title:'Practice · Restore /checkout and keep Pay now. config.js is locked.'})
+      if(!picks?.length)return
+      const indexes=picks.map(p=>p.number)
+      await vscode.commands.executeCommand('vscode.diff',previewUri(row.current),previewUri(compose(row,indexes)),
+        'Practice · Current and proposed cart.js',{preview:false})
+      return indexes
+    })
+    if(result!=='CANCELLED')vscode.window.showInformationMessage(result==='RECOVERED'?
+      'Correct. The draft, Pay now and 8% survived. The practice export was verified and removed.':
+      'Try again. Undo only the route to keep the new button label.')
+    return result
+  }
   const refresh=fn=>async()=>{try{return await fn()}finally{tree.refreshTimeline()}}
-  return {dashboard:openDashboard,checkpoint:refresh(checkpoint),seal:refresh(seal),preview,detach,checkpoints,browse,externalTimeline,...tree}
+  return {practice,dashboard:openDashboard,checkpoint:refresh(checkpoint),seal:refresh(seal),preview,detach,checkpoints,browse,externalTimeline,...tree}
 }
