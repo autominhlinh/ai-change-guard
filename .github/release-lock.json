@@ -1,0 +1,10 @@
+{
+  "sha256": {
+    "SHA256SUMS": "01b5018fd2eff4b70369447f829bb72106678a01e92c180fb79a3851efba1aec",
+    "ai-change-guard-0.9.0.vsix": "d95c4aee1dc299c23b28847c48532fd7acb794987aa6e0d3011528676ed31a28",
+    "ai-change-guard-0.9.0.zip": "92ef943eb8b5060285bcb8b8b9488e4d061e7dd1b4b54c719a932d896928653d",
+    "ai-change-guard-recovery-0.9.0.mcpb": "78d1c3bc18f3d23fca793fc69fd448489c8e9786d821dea2160d2074b796ebd5",
+    "ai-change-guard-skill-0.9.0.zip": "3365af729e192d0174c99157ca8ce73f42371ef3a269154d974c2ae3cfdb4697"
+  },
+  "tag": "v0.9.0"
+}
