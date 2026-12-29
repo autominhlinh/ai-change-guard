@@ -1,18 +1,10 @@
 # AI Change Guard
 
-**Undo an agent's unwanted edit without losing your unfinished work.** Capture selected files before editing, seal the result, then preview a separate recovery copy. Your working files stay in place during review.
+An agent changed a checkout route. A teammate fixed the tax calculation in the same file a minute later. How do you undo just the route change?
 
-**Lost the chat halfway through an edit?** [Practice a handoff](https://autominhlinh.github.io/ai-change-guard/continue/) with a fictional coffee order. For your own local copy, open the [desktop inbox](desktop/README.md) or [VS Code commands](editor/README.md) from source. The existing downloads are unchanged.
+**[Try recovery in your browser](https://autominhlinh.github.io/ai-change-guard/)** with a fictional checkout. Inspect the proposed copy and check that the tax edit survived. The original stays in place.
 
-[Set up the Agent Continuity Kit](desktop/KIT.md) | [Try Desktop Beta 2](https://autominhlinh.github.io/ai-change-guard/desktop/) | [Rehearse a project handoff](desktop/PROJECT.md) | [Guard in daily work](desktop/DAILY.md) | [Resume an interrupted task](desktop/RELAY.md)
-
-[Play Keep or Undo?](https://autominhlinh.github.io/ai-change-guard/learn/) · [Try the Agent workshop](https://autominhlinh.github.io/ai-change-guard/learn/workshop.html) · [Evaluate an agent](WORKSHOP.md) · [Write a handoff](https://autominhlinh.github.io/ai-change-guard/learn/#tools) · [Connect a local profile from source](PRACTICE.md)
-
-[Try the interactive recovery demo](https://autominhlinh.github.io/ai-change-guard/) · [Connect a coding agent](AGENTS-GUIDE.md) · [Report a technical result](https://github.com/autominhlinh/ai-change-guard/issues/new/choose)
-
-**New in 0.9.0** · [Practice a two-file recovery](LAB.md) in VS Code or the portable ZIP. Run a trusted foreground task with a checkpoint and review its results on a local task board. [Test your own adapter on 120 cases](lab/README.md).
-
-[Download 0.9.0](https://github.com/autominhlinh/ai-change-guard/releases/tag/v0.9.0) · [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=autominhlinh.ai-change-guard) · [Open VSX](https://open-vsx.org/extension/autominhlinh/ai-change-guard) · [MCP setup](recovery/CLIENTS.md)
+For your own files, **capture a checkpoint before the agent edits them**. Save open buffers first. If edits overlap, recovery can stop and ask for review. Keep a separate backup.
 
 ## Try it without an account
 
@@ -26,7 +18,22 @@ node recovery/safety.mjs
 
 The first exercise preserves a later edit and refuses an overlapping change. The second starts competing writers. The third checks recovery decisions and process failures. All use disposable files.
 
-## Which path fits?
+## Pick a starting point
+
+| Goal | Start here |
+| --- | --- |
+| Learn which edits to keep | [Keep or Undo?](https://autominhlinh.github.io/ai-change-guard/learn/) · [Agent workshop](https://autominhlinh.github.io/ai-change-guard/learn/workshop.html) |
+| Try the stable tools | [Download 0.9.0](https://github.com/autominhlinh/ai-change-guard/releases/tag/v0.9.0) · [Two-file recovery](LAB.md) · [MCP setup](recovery/CLIENTS.md) |
+| Work in an editor | [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=autominhlinh.ai-change-guard) · [Open VSX](https://open-vsx.org/extension/autominhlinh/ai-change-guard) |
+| Resume after an interruption | [Practice a handoff](https://autominhlinh.github.io/ai-change-guard/continue/) · [Use the relay from source](desktop/RELAY.md) |
+| Try the desktop interface | [Desktop Beta 2](https://autominhlinh.github.io/ai-change-guard/desktop/) · [Current source guide](desktop/README.md) |
+| Evaluate an agent | [Workshop](WORKSHOP.md) · [Run 120 cases](lab/README.md) · [Report a technical result](https://github.com/autominhlinh/ai-change-guard/issues/new/choose) |
+
+### Working from the current checkout
+
+The [Continuity Kit](desktop/KIT.md), [desktop inbox](desktop/README.md) and [editor commands](editor/README.md) follow the source tree. Features described there can be newer than the downloads. [Rehearse a project handoff](desktop/PROJECT.md), [connect a local profile](PRACTICE.md) or [use Guard in daily work](desktop/DAILY.md).
+
+### More examples
 
 | If you want to… | Start here |
 | --- | --- |
@@ -52,4 +59,4 @@ npm run build
 npm test
 ```
 
-[Contribute a reproducible case](CONTRIBUTING.md) · [MIT license](LICENSE) · [Web Growth Guard for SEO](https://github.com/autominhlinh/web-growth-guard)
+[Contribute a reproducible case](CONTRIBUTING.md) · [Release process](PUBLISHING.md) · [MIT license](LICENSE) · [Web Growth Guard for SEO](https://github.com/autominhlinh/web-growth-guard)
