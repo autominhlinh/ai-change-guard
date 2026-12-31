@@ -81,3 +81,13 @@ test('a binary edit that cannot seal leaves an open checkpoint',t=>{
   put('cart.js','safe again')
   assert.equal(cli('protect','script','8','--',process.execPath,'-e','process.exit(42)').status,3)
 })
+
+test('safe resume carries a handoff across processes and refuses stale exports', {timeout:120000}, () => {
+  const run = spawnSync(process.execPath, ['lab/resume.mjs'], {
+    cwd: path.resolve(import.meta.dirname, '..'), encoding:'utf8', timeout:110000
+  })
+  assert.equal(run.status, 0, run.stderr)
+  for (const text of ['OFFERED → MATCH','OPEN → MATCH','REVIEW_DRIFT','watch · STOP',
+                      'NO CHECKPOINT','STALE_PLAN','CONFLICT','tax 0.08','tax 0.09'])
+    assert.ok(run.stdout.includes(text), text)
+})
