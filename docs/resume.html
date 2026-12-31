@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Safe Resume · AI Change Guard</title>
+<link rel="stylesheet" href="resume.css">
+<script defer src="resume.js"></script>
+</head>
+<body>
+<header><a href="./"><svg viewBox="0 0 28 30" width="26" height="28" aria-hidden="true"><path fill="#145943" d="M14 0 27 5v9Q26 24 14 30 2 24 1 14V5Z"/><path fill="none" stroke="#f5ff8f" stroke-width="3" d="m7 14 5 5 9-10"/></svg>AI Change Guard</a>
+<a href="continue/">Handoff practice</a></header>
+<main>
+<h1>Can you still trust this undo?</h1>
+<p class="lead">Your agent changed the payment route and button label. Your teammate fixed the tax rate. Bring back <code>/checkout</code> and keep both improvements.</p>
+<noscript>This practice needs JavaScript. You can also run the source rehearsal below.</noscript>
+<div class="desk">
+<section class="file" aria-label="Sample checkout">
+<div class="tab"><b>cart.js</b><span id="legend"></span></div>
+<div id="diff"></div>
+<div id="key"></div>
+</section>
+<section class="task">
+<label for="scene">Second session</label>
+<select id="scene">
+<option value="stale">Tax changed after preview</option>
+<option value="fresh">Only the route needs undoing</option>
+<option value="conflict">Someone edited the same route</option>
+<option value="missing">No saved checkpoint</option>
+</select>
+<h2 id="ask"></h2>
+<div id="actions"></div>
+<div role="status" aria-atomic="true"><strong id="outcome"></strong><p id="detail"></p></div>
+<button id="retry">Reset this case</button>
+</section>
+</div>
+<p class="note">Practice only. All changes happen on this page. No file access or model calls.</p>
+<section class="run">
+<h2>Try the real refusal</h2>
+<p>From a trusted copy of the <a href="https://github.com/autominhlinh/ai-change-guard/blob/main/lab/RESUME.md">source on main</a>, run this with Node.js 22 or later.</p>
+<pre>node lab/resume.mjs</pre>
+<p>Look for <code>STALE_PLAN</code>. A fresh review should keep <code>Pay now</code> and tax <code>0.09</code>. The rehearsal checks the original and removes its temporary files.</p>
+</section>
+</main></body></html>
