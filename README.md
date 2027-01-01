@@ -6,6 +6,8 @@ An agent changed `/checkout` to `/pay` and improved the button label. A teammate
 
 **Did the session end mid-edit?** [Try Safe Resume](https://autominhlinh.github.io/ai-change-guard/resume.html). Change the tax after preview, then [run the two-session rehearsal](lab/RESUME.md) with `node lab/resume.mjs` from main.
 
+**Using pi-rewind?** [Preview a single file between two checkpoints](recovery/PI.md) and export just the route to a separate copy.
+
 ## Try it from source
 
 With Node.js 22 or newer, run the exercise from this checkout. It needs no account, package install or model.

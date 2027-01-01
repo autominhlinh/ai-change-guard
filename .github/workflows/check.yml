@@ -36,3 +36,13 @@ jobs:
       - run: node recovery/race.mjs
       - run: node recovery/safety.mjs
       - run: node recovery/start.mjs
+      - name: Export one change from two pi-rewind checkpoints
+        if: runner.os == 'Linux'
+        env:
+          GIT_AUTHOR_NAME: Practice
+          GIT_AUTHOR_EMAIL: practice@example.invalid
+          GIT_COMMITTER_NAME: Practice
+          GIT_COMMITTER_EMAIL: practice@example.invalid
+        run: |
+          curl -fsSL --max-time 30 https://raw.githubusercontent.com/arpagon/pi-rewind/07ce42e3f4411e809ebc224a38694f4d42e86e5d/src/core.ts -o "$RUNNER_TEMP/core.ts"
+          node recovery/pi-test.mjs "$RUNNER_TEMP/core.ts"
