@@ -2,6 +2,23 @@
 
 Recover selected text from an AI edit while keeping your draft and later independent work. The result is a **review copy** in a new directory. Nothing is applied to your project, index, history or open editor.
 
+## Which change should the next session undo?
+
+Run `node recovery/rewind-test.mjs` from the repository root. The tests compare exact text in memory. They never open a chat, rewind a real session or write a file.
+
+An agent changed a route and a button label. A teammate then corrected the tax. Reverting the route should preserve both the new label and the corrected tax. If someone edited the same route again, stop. The example only selects the first part after confirming two separate parts exist. In a real preview, review the numbered changes again whenever the file changes.
+
+| Later change | Whole agent edit in the Gemini component trial | Route-only preview in Guard |
+| --- | --- | --- |
+| None | Both edits reversed | Button label kept |
+| Footer appended | Footer kept | Footer and label kept |
+| Nearby tax change | Warning, file unchanged | Tax change and label kept |
+| Route edited again | Warning, file unchanged | Conflict |
+
+The middle column comes from a separate local run of [Gemini CLI's rewind function](https://github.com/google-gemini/gemini-cli/blob/4b0312ccb8e66991d2d927894b1baf2eaf4c3268/packages/cli/src/ui/utils/rewindFileOps.ts#L183) with synthetic tool results, in-memory file operations and diff 8.0.3. The command above tests the Guard column under LF and CRLF and refuses an ambiguous repeated block. The two tools have different undo scopes. This example does not install a Gemini extension or claim a defect in the CLI.
+
+The final case follows [Stead's two-turn checkpoint test](https://github.com/soodoh/stead/blob/66848f2dedcacd8712ab25e7098161826f430059/crates/stead-daemon/tests/checkpoints.rs#L794). A manual edit falls between the first turn's end and the second turn's start. Choosing the earlier snapshot loses the edit. The fixture models those text boundaries without reading Stead storage or running its daemon.
+
 ## One-command tour
 
 Run this from a reviewed checkout of the standalone repository with Node.js 22 or newer.
