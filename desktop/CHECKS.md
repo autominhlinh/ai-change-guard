@@ -1,5 +1,7 @@
 # Which checks still need to run?
 
+This guide uses operator reports. To collect exit codes for syntax and literal checks, start a new job with the [measured handoff guide](VERIFIED.md).
+
 The first session checked a button width. It started checking the fee and then ran out of quota. The next session can keep the width result if the evidence still holds. The fee needs another look.
 
 From a trusted checkout of main with Node.js 22 or later, run this offline exercise.

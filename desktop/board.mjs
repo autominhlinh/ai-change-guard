@@ -6,6 +6,7 @@ import {check,hash} from './studio.mjs'
 import {directory} from './recovery/recover.mjs'
 
 const labels={
+  'plan-auto':'Checks pinned','run-check':'Saved before check','end-check':'Evidence captured','send-to':'Recipient selected',
   'plan-checks':'Checks planned','start-check':'Check started','record-check':'Result reported',
   begin:'Checkpoint created',claim:'Writer changed',mark:'Progress saved',offer:'Handoff offered',
   review:'Review requested',finish:'Selection checked',verify:'Evidence compared',resume:'Resume checked',
@@ -22,6 +23,7 @@ const modes={
   HELD:['Closed with hold','The last check or the operator outcome needs attention.']
 }
 function card(base,id,pending){
+  let progress='',attention=false
   let events=[],group='Unknown',mode='UNKNOWN',count='',detail=''
   try{
     const home=directory(path.join(base,id))
@@ -47,18 +49,36 @@ function card(base,id,pending){
       mode=v.mode
       count=v.files.length+' selected · '+v.files.filter(f=>f.watch).length+' watched'
       detail=v.localNote?(v.noteMatches?'Note matches selection':'Note refers to older files'):'No progress note'
-      if(v.checks)detail+=' · Reported checks · '+counts(v.checks)
+      if(v.checks){
+        const {items,measured}=v.checks
+        const n=items.filter(i=>i.status==='passed').length
+        const kind=measured?'measured':'reported'
+        const has=s=>items.some(i=>i.status===s)
+        attention=has('failed')||has('interrupted')||has('stale')
+        const hint=v.held?'Resolve the hold before continuing.':
+          has('running')?'Locate the active process before taking over.':
+          has('stale')?'Review the changed files and repeat the checks.':
+          has('failed')?'Review the failed check before retrying.':
+          has('interrupted')?'Check what stopped before retrying.':
+          has('pending')?'Check the remaining work in the local plan.':
+          'Review the evidence before closing.'
+        progress=`<div class="results"><strong>${n} of ${items.length} ${kind} checks passed</strong>
+          <progress aria-label="Passed checks" max="${items.length}" value="${n}"></progress>
+          <small>${counts(v.checks)}</small><p>${hint}</p></div>`
+      }
+      const recipient=new Map([['codex','Codex'],['claude','Claude Code'],['cursor','Cursor']]).get(v.recipient)
+      if(recipient)detail='For '+recipient+' · '+detail
     }
   }catch{mode='UNKNOWN'}
   const [label,next]=modes[mode]
   const filter=['CLOSED','HELD'].includes(mode)?'closed':
-    ['STOP','UNKNOWN','REVIEW_DRIFT'].includes(mode)?'attention':mode==='OFFERED'?'offered':'active'
+    ['STOP','UNKNOWN','REVIEW_DRIFT'].includes(mode)?'attention':mode==='OFFERED'?'offered':attention?'attention':'active'
   const alias=hash(id).slice(0,10)
   const trail=events.slice(-8).reverse().map(e=>
     '<li>'+labels[e.op]+(e.held?' · hold':e.stale?' · changed':'')+'</li>').join('')
   return {filter,html:`<article data-state="${filter}"><div><span class="badge">${label}</span><code>${alias}</code></div>
   <h2>${group} · ${events.length} ${events.length===1?'event':'events'}</h2><p>${next}</p>
-  <small>${count}</small><small>${detail}</small>
+  ${progress}<small>${count}</small><small>${detail}</small>
   <details><summary>Recent activity</summary><ol reversed start="${events.length}">${trail||'<li>No verified history</li>'}</ol></details></article>`}
 }
 export function board(base,pending){
@@ -91,6 +111,9 @@ article{background:white;border:1px solid #d6dcd6;border-radius:14px;padding:22p
 [data-state=offered] .badge{background:#e3eafe;color:#294680}
 [data-state=closed] .badge{background:#ebedee;color:#425359}
 h2{margin:20px 0 5px;font-size:18px}article p{font-size:15px;min-height:3em}
+.results{display:block;padding:14px;background:#eff6f3;border-radius:10px;margin-bottom:14px;font-size:14px}
+.results p{min-height:0;margin:10px 0 0;font-size:14px}
+progress{display:block;width:100%;height:10px;margin:8px 0;accent-color:#147d69}
 small{display:block}details{border-top:1px solid #dce1dc;padding-top:14px;margin-top:16px;font-size:14px}
 summary{cursor:pointer;color:#155e51;font-weight:600}ol{padding-left:22px}footer{margin:30px 0}#empty{padding:24px;border:1px dashed #9bad9f;border-radius:12px}
 </style></head><body><main>

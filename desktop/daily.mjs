@@ -10,9 +10,10 @@ import {directory,disjoint} from './recovery/recover.mjs'
 
 import {inbox,relay} from './relay.mjs'
 
+import {measure} from './evidence.mjs'
 import {ledger} from './checks.mjs'
 
-const checkOps=['plan-checks','start-check','record-check']
+const checkOps=['plan-auto','send-to','plan-checks','start-check','record-check']
 const withArg=['begin','label','finish','close','recover','claim','offer','mark',...checkOps]
 const task=/^run-[0-9a-f-]{36}$/
 const groups=['work','control','fault']
@@ -92,10 +93,19 @@ export function summary(parent){
   return result
 }
 export function daily(parent,op,key,arg,extra,writer){
+  if(op!=='run-check')return locked(parent,op,key,arg,extra,writer)
+  // Save before launching. A crash in the child leaves an unfinished attempt without a journal lock.
+  const start=locked(parent,'run-check',key,arg,extra,writer,true)
+  const evidence=measure(start.input)
+  return locked(parent,'end-check',key,start.attempt,undefined,writer,evidence)
+}
+
+function locked(parent,op,key,arg,extra,writer,internal){
+  if(op==='run-check'||op==='end-check')check(internal,'USAGE')
   const start=performance.now()
   const base=directory(parent)
-  check(arg===undefined||withArg.includes(op),'USAGE')
-  check(extra===undefined||['claim','offer','mark',...checkOps].includes(op),'USAGE')
+  check(internal||arg===undefined||withArg.includes(op),'USAGE')
+  check(internal||extra===undefined||['claim','offer','mark',...checkOps].includes(op),'USAGE')
   if(op==='inbox'){
     check(key===undefined,'USAGE')
     return inbox(base,history,task)
@@ -132,11 +142,11 @@ export function daily(parent,op,key,arg,extra,writer){
     const step=(operation,value)=>workflow(base,operation,key,value)
     const save=event=>append(home,rows,{op,...event},start)
     const closed=!!latest('close')
-    const owner=rows.findLast(r=>r.op==='claim'||r.op==='offer')
+    const owner=rows.findLast(r=>r.op==='claim'||r.op==='offer'||r.op==='send-to')
     if(writer!==undefined)check(owner?.op==='claim'&&writer===owner.writer,'WRITER_REQUIRED')
     if(owner&&!['status','inspect','brief','claim'].includes(op)){
       check(typeof writer==='string'&&writer.length===36,'WRITER_REQUIRED')
-      if(owner.verifiedOnly)check(['label','review','verify','close','start-check','record-check'].includes(op),'VERIFY_ONLY')
+      if(owner.verifiedOnly)check(['label','review','verify','close','start-check','record-check','run-check','end-check'].includes(op),'VERIFY_ONLY')
       if(owner.reviewOnly)check(['label','review','finish','verify','recover','close'].includes(op),'REVIEW_ONLY')
     }
     if(op==='label'){
@@ -152,8 +162,8 @@ export function daily(parent,op,key,arg,extra,writer){
         (latest('finish')?.held&&!(open&&latest('finish')?.stale&&latest('claim')?.seq>latest('finish').seq))||latest('close')?.held)}
     if(op==='status')return {...state,closed,last:prior.op,needsReview:(alert||rows.some(x=>x.alert))&&!latest('label')}
     check(!closed,'CLOSED')
-    if(['inspect','brief','claim','mark','offer',...checkOps].includes(op)){
-      return relay({base,key,op,arg,extra,rows,latest,view,step,save,read,go,state,writer})
+    if(internal||['inspect','brief','claim','mark','offer',...checkOps].includes(op)){
+      return relay({internal,base,key,op,arg,extra,rows,latest,view,step,save,read,go,state,writer})
     }
     if(op==='pause'){
       check(!owner,'USE_MARK')
@@ -163,7 +173,7 @@ export function daily(parent,op,key,arg,extra,writer){
       return {...state,held:alert}
     }
     if(op==='resume'){
-      const old=rows.findLast(x=>['begin','pause','claim','mark','offer'].includes(x.op)&&x.step)
+      const old=rows.findLast(x=>['begin','pause','claim','mark','offer','send-to','run-check','end-check'].includes(x.op)&&x.step)
       const result=step('resume',old.step)
       const held=!result.canReuse||state.held
       save({alert,held,stale:result.status==='STALE',resumed:!held})

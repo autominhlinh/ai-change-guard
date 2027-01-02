@@ -77,7 +77,17 @@ function setup(command,project,destination,value){
   const created=[]
   try{
     for(const rel of ['records','guides','reports'])fs.mkdirSync(path.join(home,rel),{mode:0o700})
-    for(const key of Object.keys(targets))put(path.join(home,'guides',key+'.md'),guidance(key))
+    for(const key of Object.keys(targets))put(path.join(home,'guides',key+'.md'),guidance(key)+`
+## Receiving an addressed handoff
+
+Inspect the current job on the same machine. For an offer addressed to ${key},
+check the diff and confirm all previous writers and checks stopped. Only then use
+${key}-writer-stopped with the current claim ticket. Stop on a different recipient,
+drift or hold. Require a matching resume before editing. Keep sealed work closed.
+Inspect checks locally. Use run-check with a fresh ticket for a measured plan.
+Review previous results, resolve interrupted work and verify behavior separately.
+Send only the reviewed brief. Never paste the local records.
+`)
     for(const rel of missing){
       const p=path.join(root,rel)
       directory(path.dirname(p))

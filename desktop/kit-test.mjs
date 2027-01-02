@@ -205,3 +205,49 @@ test('kit keeps check names private across three cooperating sessions',t=>{
   assert.equal(inspect().checks.complete,true)
   assert.ok(read(go('board').report).includes('1 passed'))
 })
+
+test('the offline board separates measured progress, failure and the receiving tool',t=>{
+  const {install,begin,go,tmp}=setup(t)
+  install('manual')
+  const id=begin(),ticket=()=>go('inspect',id).ticket
+  const writer=go('claim',id,ticket(),'writer-stopped').writer
+  const rules=path.join(tmp,'rules.json')
+  fs.writeFileSync(rules,JSON.stringify([{file:1,contains:'do-not-share'}]))
+  const step=(op,arg)=>go(op,id,ticket(),arg,'--writer',writer)
+  step('plan-auto',rules)
+  step('run-check','syntax')
+  const result=step('run-check','expectations')
+  assert.equal(result.exitCode,1)
+  const a=read(go('board').report)
+  assert.ok(a.includes('1 of 2 measured checks passed')&&a.includes('Review the failed check'))
+  const card=step('send-to','cursor')
+  const b=read(go('board').report)
+  assert.ok(b.includes('For Cursor')&&b.includes('1 failed'))
+  assert.ok(card.prompt.includes('Cursor'))
+  assert.ok(!b.includes('do-not-share')&&!b.includes(id))
+  for(const client of ['cursor','codex','claude']){
+    const guide=read(path.join(tmp,'local kit','guides',client+'.md'))
+    assert.ok(guide.includes(client+'-writer-stopped')&&guide.includes('run-check'))
+  }
+})
+
+test('invalid JavaScript fails and valid top-level throws are never executed',t=>{
+  const {install,go,root,tmp}=setup(t)
+  install('manual')
+  const file=path.join(root,'change.mjs')
+  fs.writeFileSync(file,"throw new Error('private-marker')")
+  const id=go('begin','--edit','change.mjs','--watch','button.css').id
+  const ticket=()=>go('inspect',id).ticket
+  const writer=go('claim',id,ticket(),'writer-stopped').writer
+  const stage=(op,arg)=>go(op,id,ticket(),arg,'--writer',writer)
+  stage('plan-auto','syntax')
+  assert.equal(stage('run-check','syntax').exitCode,0)
+  fs.writeFileSync(file,'export const missing =')
+  const note=path.join(tmp,'note.json')
+  fs.writeFileSync(note,JSON.stringify({done:'Reviewed broken example',tests:'Repeat syntax',next:'Investigate'}))
+  stage('mark',note)
+  const bad=stage('run-check','syntax')
+  assert.ok(bad.held&&bad.exitCode===1)
+  assert.ok(!JSON.stringify(bad).includes('missing'))
+  assert.ok(!go('inspect',id).checks.complete)
+})

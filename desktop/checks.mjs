@@ -9,6 +9,7 @@ function validate(names){
 }
 
 export function ledger(rows,revision){
+  const measured=rows.some(r=>r.op==='plan-auto')
   const items=new Map()
   const interrupt=()=>{
     for(const item of items.values())if(item.status==='running')item.status='interrupted'
@@ -20,32 +21,38 @@ export function ledger(rows,revision){
   }
   const running=id=>[...items.values()].find(i=>i.status==='running'&&i.checkId===id)
   for(const row of rows){
-    if(row.op==='claim'||row.op==='offer')interrupt()
+    if(row.op==='claim'||row.op==='offer'||row.op==='send-to')interrupt()
     if(row.revision)invalidate(row.revision)
-    if(row.op==='plan-checks'){
+    if(row.op==='plan-checks'||row.op==='plan-auto'){
       check(!items.size,'BAD_LOG')
       validate(row.names)
       for(const name of row.names)items.set(name,{name,status:'pending'})
     }
-    if(row.op==='start-check'){
+    if(row.op==='start-check'||row.op==='run-check'){
+      check(measured===(row.op==='run-check'),'BAD_LOG')
       const item=items.get(row.name)
       check(item&&item.status!=='running'&&row.revision&&typeof row.checkId==='string','BAD_LOG')
-      Object.assign(item,{status:'running',revision:row.revision,checkId:row.checkId})
+      Object.assign(item,{status:'running',evidence:null,revision:row.revision,checkId:row.checkId})
     }
-    if(row.op==='record-check'){
+    if(row.op==='record-check'||row.op==='end-check'){
       const item=running(row.checkId)
       check(item&&row.revision===item.revision&&['passed','failed','interrupted'].includes(row.result),'BAD_LOG')
+      check(measured===(row.op==='end-check'),'BAD_LOG')
+      if(row.op==='end-check'){
+        check(row.evidence&&row.result===outcome(row.evidence),'BAD_LOG')
+        item.evidence=row.evidence
+      }
       item.status=row.result
     }
   }
   function snapshot(releasing=false){
     if(!items.size)return null
-    const list=Array.from(items.values(),({name,status,revision:saved})=>{
+    const list=Array.from(items.values(),({name,status,revision:saved,evidence})=>{
       if(saved&&saved!==revision)status='stale'
       if(releasing&&status==='running')status='interrupted'
-      return {name,status}
+      return measured?{name,status,evidence:evidence??null}:{name,status}
     })
-    return {items:list,complete:list.every(i=>i.status==='passed')}
+    return {items:list,measured,complete:list.every(i=>i.status==='passed'&&(!measured||i.evidence?.exitCode===0))}
   }
   function event(op,arg,extra){
     if(op==='plan-checks'){
@@ -67,6 +74,10 @@ export function ledger(rows,revision){
     return {checkId:arg,revision,result:extra}
   }
   return {snapshot,event}
+}
+
+export function outcome(evidence){
+  return evidence.exitCode===0?'passed':evidence.exitCode===1?'failed':'interrupted'
 }
 
 // Only fixed vocabulary and counts may cross the handoff boundary.

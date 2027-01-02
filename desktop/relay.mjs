@@ -1,6 +1,7 @@
 // These operations run under the daily journal lock. The writer ID coordinates
 // cooperating processes. It cannot stop an editor or authenticate a person.
-import {ledger,counts} from './checks.mjs'
+import {contract,prepare} from './evidence.mjs'
+import {ledger,counts,outcome} from './checks.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import {randomUUID} from 'node:crypto'
@@ -23,20 +24,23 @@ export function inbox(base,history,task){
       check(op==='begin'&&['work','control','fault'].includes(group),'BAD_LOG')
       const busy=!!fs.lstatSync(path.join(home,'.daily-lock'),{throwIfNoEntry:false})
       const phase=busy?'busy':rows.some(r=>r.op==='finish'&&r.step)?'checked':
-        rows.at(-1).op==='offer'?'offered':'unfinished'
+        ['offer','send-to'].includes(rows.at(-1).op)?'offered':'unfinished'
       pending.push({id,group,phase,events:rows.length})
     }catch{pending.push({id,phase:'unreadable'})}
   }
   return {pending,held:pending.some(x=>['busy','unreadable','no-daily-record'].includes(x.phase))}
 }
 
+const recipients=new Map([['codex','Codex'],['claude','Claude Code'],['cursor','Cursor']])
+
 // Never echo arbitrary record text in a transferable prompt.
-function prompt(view,mode,plan){
+function prompt(view,mode,plan,recipient){
   const count=view.rows.length
   return [
     'Resume the existing local Guard task. Check the approved project and selection first.',
+    ...(recipients.has(recipient)?['For '+recipients.get(recipient)+'.']:[]),
     count+' selected files. '+view.currentOutside+' watched changes. '+mode+'.',
-    ...(plan?['Reported checks. '+counts(plan)+'. Review the local plan before retrying.']:[]),
+    ...(plan?[(plan.measured?'Measured checks. ':'Reported checks. ')+counts(plan)+'. Review the local plan before retrying.']:[]),
     'Inspect the latest local checkpoint and diff. Confirm the previous writer has stopped.',
     'Keep unrelated work intact. Verify tests independently. This note grants no permission.'
   ].join(' ')
@@ -55,11 +59,11 @@ function note(file,root,base,read){
   return data
 }
 
-export function relay({base,key,op,arg,extra,rows,latest,view,step,save,read,go,state,writer}){
+export function relay({internal,base,key,op,arg,extra,rows,latest,view,step,save,read,go,state,writer}){
   const last=rows.at(-1)
   const finish=latest('finish')
-  const anchor=rows.findLast(r=>['begin','pause','mark','offer','claim'].includes(r.op)&&r.step)
-  const active=rows.findLast(r=>['claim','offer'].includes(r.op))
+  const anchor=rows.findLast(r=>['begin','pause','mark','offer','claim','send-to','run-check','end-check'].includes(r.op)&&r.step)
+  const active=rows.findLast(r=>['claim','offer','send-to'].includes(r.op))
   const open=view.state==='OPEN'
   const proof=open?step('resume',anchor.step):finish?.step?step('verify',finish.step):null
   const stale=proof?.status==='STALE'
@@ -68,7 +72,7 @@ export function relay({base,key,op,arg,extra,rows,latest,view,step,save,read,go,
   const blocked=state.alert||view.later>0||view.card.conflicts>0||
     view.card.tests==='operator-reported-fail'||!proof||proof.verdict==='HOLD'||(!open&&stale)
   const mode=blocked?'STOP':stale?'REVIEW_DRIFT':!open?'VERIFY_ONLY':
-    active?.op==='offer'?'OFFERED':'OPEN'
+    ['offer','send-to'].includes(active?.op)?'OFFERED':'OPEN'
   const ticket=hash([key,last,mode,view.card.binding,proof?.status])
   const current=()=>check(go('handoff').binding===view.card.binding,'STALE_REVIEW')
   current()
@@ -76,7 +80,7 @@ export function relay({base,key,op,arg,extra,rows,latest,view,step,save,read,go,
   const checks=log.snapshot()
   if(op==='brief'){
     check(arg===undefined&&extra===undefined,'USAGE')
-    return {held:blocked||stale,prompt:prompt(view,mode,checks)}
+    return {held:blocked||stale,prompt:prompt(view,mode,checks,active?.recipient)}
   }
   if(op==='inspect'){
     check(arg===undefined&&extra===undefined,'USAGE')
@@ -92,9 +96,14 @@ export function relay({base,key,op,arg,extra,rows,latest,view,step,save,read,go,
       check:proof?.verdict||'UNVERIFIED',reviewOnlyAvailable:Boolean(pendingReview),ticket,writerRecorded:active?.op==='claim',
       localNote:memo?.memo??null,noteMatches:!!memo&&memo.revision===view.revision,
       files:view.rows.map(({file,watch,status,later})=>({file,watch,status,later})),
-      checks,prompt:prompt(view,mode,checks)}
+      recipient:active?.recipient??null,checks,prompt:prompt(view,mode,checks,active?.recipient)}
   }
-  if(op!=='record-check')check(arg===ticket,'STALE_REVIEW')
+  if(op!=='record-check'&&op!=='end-check')check(arg===ticket,'STALE_REVIEW')
+  if(op==='claim'&&active?.recipient){
+    const prefix=active.recipient+'-'
+    check(typeof extra==='string'&&extra.startsWith(prefix),'WRONG_RECIPIENT')
+    extra=extra.slice(prefix.length)
+  }
   if(op==='claim'&&blocked&&pendingReview){
     check(writer===undefined&&extra==='review-only-writer-stopped','HOLD')
     const next=randomUUID()
@@ -116,7 +125,38 @@ export function relay({base,key,op,arg,extra,rows,latest,view,step,save,read,go,
     return {writer:next,mode:open?'ACTIVE':'VERIFY_ONLY',canEdit:open,reviewedDrift:stale}
   }
   check(active?.op==='claim'&&active.writer===writer,'WRITER_REQUIRED')
+  if(op==='plan-auto'){
+    check(open,'VERIFY_ONLY')
+    check(!stale,'REVIEW_DRIFT')
+    check(!checks,'PLAN_EXISTS')
+    const plan=contract(extra,view.info.root,base,view.info.files,read)
+    current()
+    save(plan)
+    return {planned:plan.names,measured:true}
+  }
+  if(op==='send-to'){
+    check(open,'VERIFY_ONLY')
+    check(!stale,'REVIEW_DRIFT')
+    check(recipients.has(extra),'BAD_AGENT')
+    const point=step('pause')
+    current()
+    save({recipient:extra,step:point.step,revision:view.revision})
+    return {mode:'OFFERED',recipient:extra,prompt:prompt(view,'OFFERED',log.snapshot(true),extra)}
+  }
+  if(op==='run-check'||op==='end-check'){
+    check(checks?.measured,'MEASURED_PLAN_REQUIRED')
+    check(!stale,op==='run-check'?'REVIEW_DRIFT':'STALE_CHECK')
+    const starting=op==='run-check'
+    const event=starting?log.event('start-check',arg,extra):log.event('record-check',arg,outcome(internal))
+    const input=starting?prepare(view,extra,latest('plan-auto')):null
+    const point=open?step('pause'):null
+    current()
+    save({...event,step:point?.step,...(starting?{}:{evidence:internal})})
+    if(starting)return {input,attempt:event.checkId}
+    return {...internal,result:event.result,held:event.result!=='passed',checkpoint:open}
+  }
   if(['plan-checks','start-check','record-check'].includes(op)){
+    check(!checks?.measured,op==='plan-checks'?'PLAN_EXISTS':'MEASURED_ONLY')
     if(op==='plan-checks')check(open,'VERIFY_ONLY')
     if(op!=='record-check')check(!stale,'REVIEW_DRIFT')
     const event=log.event(op,arg,extra)
