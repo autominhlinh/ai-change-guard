@@ -308,3 +308,114 @@ test('check attempts stay separate from file recovery metrics',t=>{
     assert.equal(after.fault[key],before.fault[key])
   }
 })
+
+test('measured checks checkpoint automatically and cannot be self-certified',t=>{
+  const {claim,inspect,go,base,file,watch,use,finish}=setup(t)
+  const writer=claim()
+  const plan=path.join(path.dirname(base),'contract.json')
+  fs.writeFileSync(plan,JSON.stringify([{file:1,contains:'width:12rem'},{file:2,excludes:'fee=0'}]))
+  const command=(op,value)=>go(op,inspect().ticket,value,writer)
+  command('plan-auto',plan)
+  assert.throws(()=>command('start-check','syntax'),/MEASURED_ONLY/)
+  assert.throws(()=>command('run-check','shell'),/UNKNOWN_CHECK/)
+  fs.writeFileSync(plan,'[]')
+  const fail=command('run-check','expectations')
+  assert.equal(fail.held,true)
+  assert.equal(fail.exitCode,1)
+  fs.writeFileSync(file,'button{width:12rem}')
+  assert.throws(()=>command('run-check','expectations'),/REVIEW_DRIFT/)
+  const memo=path.join(path.dirname(base),'note.json')
+  command('mark',memo)
+  for(const name of ['syntax','expectations']){
+    const result=command('run-check',name)
+    assert.equal(result.exitCode,0)
+    assert.equal(result.checkpoint,true)
+  }
+  assert.equal(use(writer,'resume').status,'MATCH')
+  assert.equal(inspect().checks.complete,true)
+  assert.equal(inspect().checks.items[0].evidence.exitCode,0)
+  assert.equal(inspect().checks.items[1].evidence.assertions,2)
+  assert.ok(!JSON.stringify(go('brief')).includes('width'))
+  finish(writer)
+  assert.ok(use(writer,'close','passed').closed)
+})
+
+test('plans reject commands, unknown files, project configuration and empty assertions',t=>{
+  const {claim,inspect,go,base,root}=setup(t)
+  const w=claim(),p=path.join(path.dirname(base),'rules.json')
+  const plan=f=>go('plan-auto',inspect().ticket,f,w)
+  for(const data of [[],[{file:3,contains:'x'}],[{file:1,contains:''}],[{file:1,command:'echo'}],[{file:1,contains:'x',other:true}]]){
+    fs.writeFileSync(p,JSON.stringify(data))
+    assert.throws(()=>plan(p),/BAD_CONTRACT/)
+  }
+  assert.throws(()=>plan(path.join(root,'button.css')),/OVERLAP/)
+  assert.equal(inspect().checks,null)
+})
+
+test('a measured handoff cannot be claimed through an unintended agent route',t=>{
+  const {claim,inspect,go,use,watch}=setup(t)
+  const old=claim()
+  go('plan-auto',inspect().ticket,'syntax',old)
+  fs.writeFileSync(watch,'export const fee=10')
+  assert.throws(()=>go('run-check',inspect().ticket,'syntax',old),/HOLD/)
+  fs.writeFileSync(watch,'export const fee=5')
+  assert.throws(()=>go('send-to',inspect().ticket,'other',old),/BAD_AGENT/)
+  go('send-to',inspect().ticket,'claude',old)
+  const ticket=inspect().ticket
+  assert.throws(()=>use(old,'review'),/WRITER_REQUIRED/)
+  assert.throws(()=>claim(),/WRONG_RECIPIENT/)
+  assert.throws(()=>go('claim',ticket,'cursor-writer-stopped'),/WRONG_RECIPIENT/)
+  const w=go('claim',ticket,'claude-writer-stopped').writer
+  assert.equal(use(w,'resume').status,'MATCH')
+  assert.throws(()=>go('claim',ticket,'claude-writer-stopped'),/STALE_REVIEW/)
+  assert.equal(go('run-check',inspect().ticket,'syntax',w).exitCode,0)
+})
+
+test('loss of the caller between checkpoint and probe leaves one interrupted attempt',t=>{
+  const {claim,inspect,go,base,id,use,finish,invoke}=setup(t)
+  const first=claim(),p=path.join(path.dirname(base),'rules.json')
+  fs.writeFileSync(p,JSON.stringify([{file:2,contains:'fee=5'}]))
+  go('plan-auto',inspect().ticket,p,first)
+  assert.equal(go('run-check',inspect().ticket,'syntax',first).exitCode,0)
+  // Fault injection in this test child only. Exit at the spawn boundary.
+  const child=spawnSync(process.execPath,['--input-type=module','-e',`
+    import cp from 'node:child_process'
+    import {syncBuiltinESMExports} from 'node:module'
+    import {pathToFileURL} from 'node:url'
+    const [file,base,id,ticket,writer]=process.argv.slice(1)
+    const {daily}=await import(pathToFileURL(file))
+    cp.spawnSync=(_,args)=>process.exit(args[0].endsWith('probe.mjs')?73:74)
+    syncBuiltinESMExports()
+    daily(base,'run-check',id,ticket,'expectations',writer)
+  `,cli,base,id,inspect().ticket,first],{timeout:15000})
+  assert.equal(child.status,73)
+  assert.equal(inspect().checks.items[1].status,'running')
+  assert.equal(invoke('end-check',id,'fake','--writer',first).status,2)
+  const next=claim()
+  assert.equal(use(next,'resume').status,'MATCH')
+  assert.deepEqual(inspect().checks.items.map(i=>i.status),['passed','interrupted'])
+  assert.throws(()=>go('run-check',inspect().ticket,'expectations',first),/WRITER_REQUIRED/)
+  finish(next)
+  assert.throws(()=>use(next,'close','passed'),/CHECKS_INCOMPLETE/)
+  const last=go('claim',inspect().ticket,'writer-stopped')
+  assert.equal(last.canEdit,false)
+  const retry=go('run-check',inspect().ticket,'expectations',last.writer)
+  assert.equal(retry.exitCode,0)
+  assert.equal(retry.checkpoint,false)
+  assert.equal(use(last.writer,'close','passed').held,false)
+})
+
+test('a measured result cannot override a changed watch or be supplied through the CLI',t=>{
+  const {claim,inspect,go,watch,base,id,file,send,invoke}=setup(t)
+  const first=claim()
+  go('plan-auto',inspect().ticket,'syntax',first)
+  const failed=go('run-check',inspect().ticket,'syntax',first)
+  assert.equal(failed.exitCode,0)
+  assert.equal(invoke('record-check',id,'fake','passed','--writer',first).status,2)
+  fs.writeFileSync(file,'button{margin:2px}')
+  send(first,'mark')
+  fs.writeFileSync(watch,'export const fee=')
+  assert.equal(inspect().mode,'STOP')
+  assert.throws(()=>go('run-check',inspect().ticket,'syntax',first),/HOLD/)
+  assert.ok(!JSON.stringify(go('brief')).includes(base))
+})
