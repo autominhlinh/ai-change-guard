@@ -6,6 +6,8 @@ An agent changed `/checkout` to `/pay` and improved the button label. A teammate
 
 **Did the session end mid-edit?** [Try Safe Resume](https://autominhlinh.github.io/ai-change-guard/resume.html). Change the tax after preview, then [run the two-session rehearsal](lab/RESUME.md) with `node lab/resume.mjs` from main.
 
+**Out of quota during a test?** [Hand off the remaining checks](desktop/CHECKS.md). Run `node lab/continuity.mjs` from main. One check survives the switch, one needs a retry and the old writer cannot report a late result.
+
 **Using pi-rewind?** [Preview a single file between two checkpoints](recovery/PI.md) and export just the route to a separate copy.
 
 ## Try it from source

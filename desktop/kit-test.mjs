@@ -182,3 +182,26 @@ test('board does not follow a rewritten journal into markup',t=>{
   assert.ok(!page.includes('<img'))
   assert.throws(()=>go('uninstall'),/TASKS_PENDING/)
 })
+
+test('kit keeps check names private across three cooperating sessions',t=>{
+  const {install,go,begin,root}=setup(t)
+  install()
+  const id=begin()
+  const inspect=()=>go('inspect',id)
+  const claim=()=>go('claim',id,inspect().ticket,'writer-stopped').writer
+  const first=claim()
+  go('plan-checks',id,inspect().ticket,'private-case','--writer',first)
+  go('start-check',id,inspect().ticket,'private-case','--writer',first)
+  const second=claim()
+  const page=read(go('board').report)
+  assert.ok(page.includes('1 interrupted'))
+  for(const v of [id,first,root,'private-case','button.css']){
+    assert.ok(!page.includes(v)&&!go('brief',id).prompt.includes(v))
+  }
+  const {attempt}=go('start-check',id,inspect().ticket,'private-case','--writer',second)
+  go('record-check',id,attempt,'passed','--writer',second)
+  const third=claim()
+  assert.equal(go('resume',id,'--writer',third).status,'MATCH')
+  assert.equal(inspect().checks.complete,true)
+  assert.ok(read(go('board').report).includes('1 passed'))
+})

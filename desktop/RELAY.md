@@ -6,6 +6,8 @@ The last message says “almost done.” The editor shows changes. Did the last 
 
 For Codex, Claude Code or Cursor project instructions, see [Agent Continuity Kit](KIT.md).
 
+**Did a test finish before the session ended?** [Track individual results](CHECKS.md) from the first reviewed mark. Run `brief` to get a short message without local names or paths.
+
 ## Try a two-session handoff
 
 Use Node 22+ and PowerShell. Run one block at a time. This example creates a disposable shop. Keep the store location private. A real store contains plaintext snapshots and local notes. Use a persistent, unsynced folder outside the project for real work.

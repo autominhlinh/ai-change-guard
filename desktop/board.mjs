@@ -1,3 +1,4 @@
+import {counts} from './checks.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import {daily} from './daily.mjs'
@@ -5,6 +6,7 @@ import {check,hash} from './studio.mjs'
 import {directory} from './recovery/recover.mjs'
 
 const labels={
+  'plan-checks':'Checks planned','start-check':'Check started','record-check':'Result reported',
   begin:'Checkpoint created',claim:'Writer changed',mark:'Progress saved',offer:'Handoff offered',
   review:'Review requested',finish:'Selection checked',verify:'Evidence compared',resume:'Resume checked',
   recover:'Recovery requested',label:'Alert classified',close:'Task closed',pause:'Pause saved'
@@ -45,6 +47,7 @@ function card(base,id,pending){
       mode=v.mode
       count=v.files.length+' selected · '+v.files.filter(f=>f.watch).length+' watched'
       detail=v.localNote?(v.noteMatches?'Note matches selection':'Note refers to older files'):'No progress note'
+      if(v.checks)detail+=' · Reported checks · '+counts(v.checks)
     }
   }catch{mode='UNKNOWN'}
   const [label,next]=modes[mode]
