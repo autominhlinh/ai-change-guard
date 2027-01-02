@@ -10,7 +10,10 @@ import {directory,disjoint} from './recovery/recover.mjs'
 
 import {inbox,relay} from './relay.mjs'
 
-const withArg=['begin','label','finish','close','recover','claim','offer','mark']
+import {ledger} from './checks.mjs'
+
+const checkOps=['plan-checks','start-check','record-check']
+const withArg=['begin','label','finish','close','recover','claim','offer','mark',...checkOps]
 const task=/^run-[0-9a-f-]{36}$/
 const groups=['work','control','fault']
 function read(file){
@@ -92,7 +95,7 @@ export function daily(parent,op,key,arg,extra,writer){
   const start=performance.now()
   const base=directory(parent)
   check(arg===undefined||withArg.includes(op),'USAGE')
-  check(extra===undefined||['claim','offer','mark'].includes(op),'USAGE')
+  check(extra===undefined||['claim','offer','mark',...checkOps].includes(op),'USAGE')
   if(op==='inbox'){
     check(key===undefined,'USAGE')
     return inbox(base,history,task)
@@ -131,9 +134,9 @@ export function daily(parent,op,key,arg,extra,writer){
     const closed=!!latest('close')
     const owner=rows.findLast(r=>r.op==='claim'||r.op==='offer')
     if(writer!==undefined)check(owner?.op==='claim'&&writer===owner.writer,'WRITER_REQUIRED')
-    if(owner&&!['status','inspect','claim'].includes(op)){
+    if(owner&&!['status','inspect','brief','claim'].includes(op)){
       check(typeof writer==='string'&&writer.length===36,'WRITER_REQUIRED')
-      if(owner.verifiedOnly)check(['label','review','verify','close'].includes(op),'VERIFY_ONLY')
+      if(owner.verifiedOnly)check(['label','review','verify','close','start-check','record-check'].includes(op),'VERIFY_ONLY')
       if(owner.reviewOnly)check(['label','review','finish','verify','recover','close'].includes(op),'REVIEW_ONLY')
     }
     if(op==='label'){
@@ -149,7 +152,7 @@ export function daily(parent,op,key,arg,extra,writer){
         (latest('finish')?.held&&!(open&&latest('finish')?.stale&&latest('claim')?.seq>latest('finish').seq))||latest('close')?.held)}
     if(op==='status')return {...state,closed,last:prior.op,needsReview:(alert||rows.some(x=>x.alert))&&!latest('label')}
     check(!closed,'CLOSED')
-    if(['inspect','claim','mark','offer'].includes(op)){
+    if(['inspect','brief','claim','mark','offer',...checkOps].includes(op)){
       return relay({base,key,op,arg,extra,rows,latest,view,step,save,read,go,state,writer})
     }
     if(op==='pause'){
@@ -196,6 +199,11 @@ export function daily(parent,op,key,arg,extra,writer){
       if(op==='close'){
         check(['passed','failed','untested'].includes(arg),'TEST_RESULT_REQUIRED')
         check(!stale,'STALE_CHECK')
+        if(arg==='passed'){
+          const plan=ledger(rows,view.revision).snapshot()
+          check(!plan||plan.complete,'CHECKS_INCOMPLETE')
+          check(go('handoff').binding===view.card.binding,'STALE_CHECK')
+        }
       }
       save({alert,held,stale,...(op==='close'?{operator:arg}:{})})
       const blockers=stale?['stale-check']:[...(last.blockers||[])]

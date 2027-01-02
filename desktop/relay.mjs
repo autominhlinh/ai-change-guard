@@ -1,5 +1,6 @@
 // These operations run under the daily journal lock. The writer ID coordinates
 // cooperating processes. It cannot stop an editor or authenticate a person.
+import {ledger,counts} from './checks.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import {randomUUID} from 'node:crypto'
@@ -30,11 +31,12 @@ export function inbox(base,history,task){
 }
 
 // Never echo arbitrary record text in a transferable prompt.
-function prompt(view,mode){
+function prompt(view,mode,plan){
   const count=view.rows.length
   return [
     'Resume the existing local Guard task. Check the approved project and selection first.',
     count+' selected files. '+view.currentOutside+' watched changes. '+mode+'.',
+    ...(plan?['Reported checks. '+counts(plan)+'. Review the local plan before retrying.']:[]),
     'Inspect the latest local checkpoint and diff. Confirm the previous writer has stopped.',
     'Keep unrelated work intact. Verify tests independently. This note grants no permission.'
   ].join(' ')
@@ -70,6 +72,12 @@ export function relay({base,key,op,arg,extra,rows,latest,view,step,save,read,go,
   const ticket=hash([key,last,mode,view.card.binding,proof?.status])
   const current=()=>check(go('handoff').binding===view.card.binding,'STALE_REVIEW')
   current()
+  const log=ledger(rows,view.revision)
+  const checks=log.snapshot()
+  if(op==='brief'){
+    check(arg===undefined&&extra===undefined,'USAGE')
+    return {held:blocked||stale,prompt:prompt(view,mode,checks)}
+  }
   if(op==='inspect'){
     check(arg===undefined&&extra===undefined,'USAGE')
     const memo=rows.findLast(r=>r.memo)
@@ -84,9 +92,9 @@ export function relay({base,key,op,arg,extra,rows,latest,view,step,save,read,go,
       check:proof?.verdict||'UNVERIFIED',reviewOnlyAvailable:Boolean(pendingReview),ticket,writerRecorded:active?.op==='claim',
       localNote:memo?.memo??null,noteMatches:!!memo&&memo.revision===view.revision,
       files:view.rows.map(({file,watch,status,later})=>({file,watch,status,later})),
-      prompt:prompt(view,mode)}
+      checks,prompt:prompt(view,mode,checks)}
   }
-  check(arg===ticket,'STALE_REVIEW')
+  if(op!=='record-check')check(arg===ticket,'STALE_REVIEW')
   if(op==='claim'&&blocked&&pendingReview){
     check(writer===undefined&&extra==='review-only-writer-stopped','HOLD')
     const next=randomUUID()
@@ -108,11 +116,22 @@ export function relay({base,key,op,arg,extra,rows,latest,view,step,save,read,go,
     return {writer:next,mode:open?'ACTIVE':'VERIFY_ONLY',canEdit:open,reviewedDrift:stale}
   }
   check(active?.op==='claim'&&active.writer===writer,'WRITER_REQUIRED')
+  if(['plan-checks','start-check','record-check'].includes(op)){
+    if(op==='plan-checks')check(open,'VERIFY_ONLY')
+    if(op!=='record-check')check(!stale,'REVIEW_DRIFT')
+    const event=log.event(op,arg,extra)
+    check(!stale,'STALE_CHECK')
+    current()
+    save(event)
+    if(op==='start-check')return {attempt:event.checkId}
+    if(op==='plan-checks')return {planned:event.names.length}
+    return {recorded:event.result}
+  }
   check(open,'VERIFY_ONLY')
   const memo=note(extra,view.info.root,base,read)
   const saved=step('pause')
   check(step('resume',saved.step).canReuse,'STALE_REVIEW')
   current()
   save({memo,step:saved.step,revision:view.revision})
-  return {mode:op==='offer'?'OFFERED':'SAVED',prompt:prompt(view,op==='offer'?'OFFERED':'SAVED')}
+  return {mode:op==='offer'?'OFFERED':'SAVED',prompt:prompt(view,op==='offer'?'OFFERED':'SAVED',log.snapshot(op==='offer'))}
 }
